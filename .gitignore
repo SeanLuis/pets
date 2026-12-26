@@ -1,0 +1,14 @@
+_site/
+downloads/
+desktop/lib/
+desktop/obj/
+desktop/out/
+desktop/linux/inc/
+desktop/gnome/*/engine.js
+desktop/gnome/*/schemas/gschemas.compiled
+mac/obj/
+mac/out/
+mac/stubs/
+mac/resources/pet-cursor.js
+__pycache__/
+.DS_Store

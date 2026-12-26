@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title translate="no">Pet Cursor</title>
+<meta name="description" content="Thirty-one animated pets that replace your mouse arrow, grow up with you and react to what you do on your computer. For Mac, Windows, Linux and web pages.">
+<!--PUBLISH-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffc94d'/%3E%3Cg fill='%232b1912'%3E%3Cellipse cx='16' cy='20.5' rx='6.4' ry='5.4'/%3E%3Ccircle cx='8.2' cy='14' r='2.7'/%3E%3Ccircle cx='13' cy='9.6' r='2.8'/%3E%3Ccircle cx='19' cy='9.6' r='2.8'/%3E%3Ccircle cx='23.8' cy='14' r='2.7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(fonts/baloo-2-700.woff2) format("woff2")}@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-800.woff2) format("woff2")}@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree.woff2) format("woff2")}
+/* Mango sunset: the pet’s desktop. Mango leads, tomato backs it up, blue marks whatever can be touched. */
+:root{color-scheme:light dark;--mango:light-dark(#ffc94d,#4b2318);--mango2:light-dark(#ffb23e,#5d2c1c);--tomatoRed:light-dark(#c43e29,#9c3426);--paper:light-dark(#fffaf0,#2a1713);--paper2:light-dark(#fdeccb,#3d231b);--ink:light-dark(#2b1912,#fff0dc);--sub:light-dark(#664433,#dfbfa6);--blue:#1c62d1;--sky:light-dark(#9ad6ec,#1f4f63);--n:#2b1912;--c:#fffaf0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}h2{font-size:clamp(32px,4.2vw,50px)}h3{font-size:22px;line-height:1.15}p{margin:0;max-width:62ch}
+button,textarea,input{font:inherit;color:inherit}button{border:0;background:none;padding:0}a{color:inherit}canvas{display:block}
+.band{padding-block:clamp(48px,6vw,88px);padding-inline:max(5vw,18px)}.in{max-width:1240px;margin:0 auto}
+.b{display:inline-grid;place-items:center;min-height:50px;padding:0 24px;border-radius:25px;background:var(--ink);color:var(--paper);font-weight:700;text-decoration:none;text-align:center}.b.s{background:var(--paper);color:var(--ink)}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--paper2);font-weight:600}.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:14px}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:60px}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="pet-cursor.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="i-leaf" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 5h17l9 9v29H12z" fill="#fffaf0"/><path d="M29 5v9h9" fill="#f3d9ae"/><path d="M18 22h14M18 28h14M18 34h9" fill="none" stroke="#7fb3cf"/></g>
+<g id="i-folder" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round"><path d="M6 13q0-3 3-3h10l4 5h17q3 0 3 3v19q0 3-3 3H9q-3 0-3-3z" fill="#e79a1c"/><path d="M6 21h37v16q0 3-3 3H9q-3 0-3-3z" fill="#ffc94d"/></g>
+<g id="i-box" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round"><path d="M8 17l5-8h22l5 8v23H8z" fill="#c98a4b"/><path d="M8 17h32v23H8z" fill="#e2ad6b"/><path d="M20 9h8l1 8v8h-10v-8z" fill="#fdeccb"/></g>
+<g id="i-photo" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="9" width="36" height="30" rx="4" fill="#fffaf0"/><path d="M10 13h28v18H10z" fill="#9ad6ec"/><path d="M10 31l9-10 7 7 5-4 7 7z" fill="#cf4630"/><circle cx="31" cy="18" r="2.6" fill="#ffc94d" stroke="none"/></g>
+<g id="i-usb" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round"><path d="M17 5h14v10H17z" fill="#d9d3c8"/><path d="M13 15h22v23q0 5-5 5H18q-5 0-5-5z" fill="#7f63d6"/><path d="M21 9v2M27 9v2" fill="none"/><circle cx="24" cy="29" r="3.6" fill="#fffaf0"/></g>
+<g id="i-bin" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M11 16h26l-3 27H14z" fill="#8fa9b8"/><path d="M8 11h32v5H8z" fill="#b9cbd5"/><path d="M19 11V6h10v5" fill="none"/><path d="M19 22l1 15M24 22v15M29 22l-1 15" fill="none"/></g>
+<g id="i-note" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 36V11l20-4v25" fill="none" stroke-width="6"/><path d="M18 36V11l20-4v25" fill="none" stroke="#cf4630" stroke-width="2.6"/><ellipse cx="13.5" cy="36.500" rx="6" ry="4.800" fill="#cf4630"/><ellipse cx="33.500" cy="32.500" rx="6" ry="4.800" fill="#cf4630"/></g>
+<g id="i-plug" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 6v10M30 6v10" fill="none" stroke-width="4"/><path d="M12 16h24v8q0 11-12 11T12 24z" fill="#4c9a3f"/><path d="M24 35v8" fill="none" stroke-width="4"/></g>
+<g id="i-voice" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18h8l11-9v30l-11-9H7z" fill="#1c62d1"/><path d="M32 17q5 7 0 14M37 12q9 12 0 24" fill="none"/></g>
+<g id="i-camera" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round"><path d="M6 15h9l3-5h12l3 5h9v24H6z" fill="#4d5a6b"/><circle cx="24" cy="26" r="8.500" fill="#fffaf0"/><circle cx="24" cy="26" r="4.500" fill="#9ad6ec"/></g>
+<g id="i-ball"><circle cx="24" cy="24" r="17" fill="#fff4dc"/><path d="M24 24L29.8 8.0A17 17 0 0 1 40.7 21.0z" fill="#ef4b55"/><path d="M24 24L34.9 37.0A17 17 0 0 1 18.2 40.0z" fill="#ffc93c"/><path d="M24 24L7.3 27.0A17 17 0 0 1 13.1 11.0z" fill="#3f9be0"/><circle cx="24" cy="24" r="5" fill="#fff4dc"/><circle cx="24" cy="24" r="17" fill="none" stroke="#2b1912" stroke-width="2.4"/></g>
+<g id="i-copyOf" stroke="#2b1912" stroke-width="2.4" stroke-linejoin="round"><path d="M17 6h20v26H17z" fill="#cfe6f1"/><path d="M10 14h20v28H10z" fill="#fffaf0"/><path d="M15 22h10M15 28h10M15 34h6" fill="none" stroke="#7fb3cf" stroke-linecap="round"/></g>
+</defs></svg>
+
+<style>
+#bar{position:sticky;top:0;z-index:20;background:var(--paper);display:flex;align-items:center;gap:6px;padding:0 max(18px,2.4vw);height:60px}
+#bar b{font:800 24px/1 "Baloo 2","Trebuchet MS",sans-serif;display:flex;align-items:center;gap:8px;margin-right:auto;white-space:nowrap}#bar b canvas{width:44px;height:44px}
+#bar nav{display:flex;overflow-x:auto;scrollbar-width:none}#bar nav a{text-decoration:none;font-weight:600;font-size:16px;padding:0 10px;min-height:44px;display:grid;place-items:center;border-radius:22px;flex:none}#bar nav a:hover{background:var(--paper2)}
+#bar .b{min-height:44px;padding:0 18px;font-size:16px;flex:none}
+#bar .langs{display:flex;flex:none}#bar .langs a{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:22px;text-decoration:none;font-weight:600;font-size:15px}#bar .langs a:hover,#bar .langs a[aria-current=true]{background:var(--paper2)}
+#arrow{flex:none;font-size:16px;margin-left:8px}@media(max-width:1279px){#bar nav{display:none}}@media(max-width:680px){#bar b{overflow:hidden}#bar .b{display:none}}@media(max-width:480px){#bar b{font-size:0;gap:0;overflow:visible}#arrow{margin-left:0;padding:0 12px}}@media(max-width:350px){#bar{gap:2px;padding-inline:12px}#bar b canvas{width:36px;height:36px}}@media(max-width:1340px){.cloud path:first-child{display:none}}
+</style>
+<header id="bar"><b translate="no"><canvas id="logo"></canvas>Pet Cursor</b><nav aria-label="Sections"><a href="play.html" id="play" hidden>Play</a><a href="#reactions">Reactions</a><a href="#pets">Pets</a><a href="#grow">Grows with you</a><a href="#video">Video</a><a href="#your-web">For your site</a><a href="#questions">FAQ</a></nav><div class="langs" translate="no"><a data-lang="en" hreflang="en" lang="en" href="./">EN</a><a data-lang="pt" hreflang="pt-BR" lang="pt-BR" href="pt/">PT</a><a data-lang="es" hreflang="es" lang="es" href="es/">ES</a></div><button id="arrow" class="chip" hidden>Use my arrow</button><a class="b" href="#getIt">Download</a></header>
+
+<main>
+<style>
+#playground{position:relative;overflow:hidden;min-height:max(640px,min(calc(100svh - 60px),860px));display:grid;grid-template:"t n" 1fr "t i" auto "d d" auto/minmax(0,1.02fr) minmax(0,1fr);gap:18px 4vw;padding:clamp(26px,4vw,56px) max(5vw,18px) 22px;background:var(--mango)}
+#playground>svg.f{position:absolute;inset:0;width:100%;height:100%}#playground>*:not(.f){position:relative}
+#playground>#stripe{position:absolute;inset:0;pointer-events:none}#stripe button{position:absolute;pointer-events:auto;translate:-50% -88%;border-radius:40px;transition:scale .18s}#stripe canvas{width:100%;height:100%;pointer-events:none}@media(hover:hover){#stripe button:hover{scale:1.12}}
+#hello{grid-area:t;align-self:start;display:grid;gap:18px;justify-items:start;max-width:560px}#hello h1{font-size:clamp(36px,4.6vw,52px)}#hello p{font-size:19px;line-height:1.45;max-width:min(44ch,500px)}#hello div{display:flex;flex-wrap:wrap;gap:12px}#hello small{font-size:15px;font-weight:600}
+#note{grid-area:n;align-self:start;background:var(--paper);border-radius:18px;box-shadow:0 18px 40px rgb(80 25 10/.3);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;width:min(100%,480px);justify-self:center}
+#note header{display:flex;align-items:center;gap:7px;background:var(--paper2);padding:10px 14px;font-weight:700;font-size:15px}#note header i{width:12px;height:12px;border-radius:50%;background:var(--tomatoRed)}#note header i+i{background:var(--mango2)}#note header i+i+i{background:#4c9a3f;margin-right:6px}
+#note header span{margin-left:auto;display:flex;align-items:center;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}#bat{display:inline-flex;align-items:center;gap:6px}#bat u{width:27px;height:14px;border:2px solid var(--ink);border-radius:4px;padding:1.5px;display:block}#bat u::before{content:"";display:block;height:100%;width:var(--p,64%);background:var(--k,var(--ink));border-radius:1px;transition:width .5s}
+#note textarea{display:block;width:100%;height:178px;border:0;background:transparent;resize:none;padding:16px 18px;font-size:18px;line-height:1.5;outline:0}#note textarea:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:0}
+#says{padding:10px 18px 14px;font-size:15px;color:var(--sub);font-weight:600;min-height:46px;border-top:1.5px solid var(--paper2)}
+#items{grid-area:i;display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;align-items:flex-end;min-height:104px;width:min(100%,480px);justify-self:center}
+#items button{width:88px;padding:6px 4px 7px;border-radius:14px;font-size:14px;font-weight:600;line-height:1.2;color:var(--n);touch-action:none;user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;position:relative}#items svg{width:52px;height:52px;display:block;margin:0 auto 3px;pointer-events:none}#items button[aria-pressed=true]{background:rgb(28 98 209/.24)}#items button.isBorn{animation:isBorn .45s cubic-bezier(.3,1.6,.5,1)}#items button.over{background:rgb(255 250 240/.6)}@keyframes isBorn{from{scale:0}}
+#items button.wears{z-index:4;opacity:.92}
+#dock{grid-area:d;justify-self:center;display:flex;gap:4px;background:rgb(255 250 240/.94);color:var(--n);border-radius:26px;padding:8px 10px;max-width:100%;overflow-x:auto;scrollbar-width:none}#dock button{width:86px;flex:none;border-radius:18px;padding:6px 2px 7px;font-weight:600;font-size:14px;line-height:1.2}#dock svg{width:42px;height:42px;display:block;margin:0 auto 2px;transition:translate .15s}#dock button:hover{background:#fdeccb}#dock button:hover svg{translate:0 -3px}#dock button[aria-pressed=true]{background:var(--blue);color:#fff}
+#flash{position:absolute!important;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.replay{animation:flash .5s}@keyframes flash{from{opacity:.9}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #items button{color:#fff0dc}}:root[data-theme=dark] #items button{color:#fff0dc}
+@media(max-width:860px){#stripe{display:none}#playground{grid-template:"t" auto "n" auto "i" auto "d" auto/minmax(0,1fr);gap:20px;padding-top:28px}#hello{max-width:none;gap:14px}#hello p{font-size:18px}#note,#items{width:100%}#note textarea{height:128px}#items{justify-content:flex-start;min-height:98px}#dock{justify-self:stretch;display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}#dock button{width:auto}#playground .cloud{display:none}#playground .f{--s:light-dark(#fff1c4,#70402b)}}
+@media(max-width:800px){#dock{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:560px){#dock{padding:8px 6px}#dock svg{width:38px;height:38px}#dock button{font-size:13px;padding-inline:0}#items button{width:76px}}
+@media(max-width:860px) and (prefers-color-scheme:dark){#playground .f circle{opacity:.16}}@media(max-width:860px){:root[data-theme=dark] #playground .f circle{opacity:.16}:root[data-theme=light] #playground .f circle{opacity:1}}
+</style>
+<section id="playground" aria-label="Practice desktop">
+  <svg class="f" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--z)"/></linearGradient></defs>
+    <style>#playground .f{--a:light-dark(#ffcf5a,#3a1a17);--z:light-dark(#ffab4a,#7a3a22);--s:light-dark(#fff1c4,#ffd98c);--1:light-dark(#ffb95c,#6b3120);--2:light-dark(#fb9a4c,#5c281d);--3:light-dark(#ee7a43,#4e2019);--4:light-dark(#d95638,#3f1916);--5:light-dark(#bd4131,#321312);--l:light-dark(#ffd08a,#8d4a2c)}</style>
+    <path fill="url(#skyGrad)" d="M0 0h1440v800H0z"/>
+    <circle cx="742" cy="352" r="168" fill="var(--s)"/>
+    <g class="cloud" fill="var(--s)" opacity=".72"><path d="M520 122q5-28 36-28 12-26 42-22 27 3 33 25 34-5 41 25z"/><path d="M1216 452q6-34 42-34 14-30 50-26 30 4 38 30 40-6 48 30z"/></g>
+    <g stroke="var(--l)" stroke-width="5"><path fill="var(--1)" stroke="none" d="M-9 498q150-96 318-52t300-34q170-86 330 0t246 24q130-40 266 8v376H-9z"/>
+    <path fill="var(--2)" d="M-9 566q210-90 420-30t440-40q190-66 330 10t270-8v322H-9z"/>
+    <path fill="var(--3)" d="M-9 634q150-34 330 12t420-12t400-14t330-6v230H-9z"/></g>
+    <g id="steps" fill="var(--5)" opacity=".55"></g>
+    <path fill="var(--4)" d="M0 730q240-50 520-8t520-14q210-36 400 10v106H0z"/>
+    <g stroke="var(--5)" stroke-width="7" stroke-linecap="round" fill="none"><path d="M72 720q-4-26-20-38M72 720q4-34 26-46M1330 712q-4-26-20-38M1330 712q2-38 24-52M1346 716q12-18 30-20"/></g>
+    <path fill="var(--5)" d="M0 776q360-40 740-14t700-16v62H0z"/>
+  </svg>
+  <div id="stripe" role="group" aria-label="Other pets"></div>
+  <div id="hello"><h1>Swap your mouse arrow for a pet</h1><p>It walks behind your hand, clicks with its paw and reacts to whatever happens on your computer: it types with you, bins what you delete and catches what you download.</p><div><a class="b" id="goesDown" href="#getIt">Download</a><a class="b s" href="#pets">Meet all thirty-one</a></div><small>For Mac, Windows, Linux and web pages.</small></div>
+  <div id="note" data-pet-ignore><header><i></i><i></i><i></i>Notes<span><span id="bat"><u></u><em id="by" style="font-style:normal">64%</em></span><span id="clockTime"></span></span></header><textarea id="text" aria-label="Type here and the pet types with you" spellcheck="false" placeholder="Type something here"></textarea><div id="says" role="status">Type, create, copy, download or drag something to the trash.</div></div>
+  <div id="items" role="group" aria-label="Sample files"></div>
+  <div id="dock" role="toolbar" aria-label="Things to try"></div>
+  <div id="flash"></div>
+</section>
+
+<style>
+#reactions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:linear-gradient(90deg,var(--sky) 47.62%,var(--paper) 0)}
+#showStage{height:clamp(520px,calc(100svh - 60px),820px);position:sticky;top:60px}#showStage canvas{width:100%;height:100%;position:absolute;inset:0}
+#counts{position:relative;padding:clamp(34px,5vw,72px) max(5vw,18px) 0;text-align:center;display:grid;gap:4px;justify-items:center;min-height:120px;align-content:start}#counts h3{font-size:34px}#counts p{max-width:36ch;text-wrap:balance}
+#list{padding:clamp(40px,4.6vw,66px) max(5vw,18px);display:grid;gap:20px;align-content:center}#list>div{display:grid;gap:10px}#list h3{font-size:19px}#list div div{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:860px){#reactions{grid-template-columns:minmax(0,1fr);background:var(--paper)}#showStage{background:var(--sky);height:430px;position:relative;top:0}}
+</style>
+<section id="reactions">
+  <div id="showStage"><canvas id="showAct"></canvas><div id="counts" aria-live="polite"><h3></h3><p></p></div></div>
+  <div id="list"><h2>It has a move for everything you do</h2></div>
+</section>
+
+<style>
+#pets>.band:first-child{padding-bottom:30px;background:var(--paper)}#pets .in p{margin-top:12px}
+#wall{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:dense}#wall .w{grid-column:span 2}#wall button{color:#2b1912;text-align:left;padding:14px 18px 20px;display:grid;grid-template-rows:auto auto 1fr;position:relative;align-content:start}#wall canvas{width:100%;height:clamp(140px,14vw,210px)}#wall b{font:800 23px/1.1 "Baloo 2","Trebuchet MS",sans-serif}#wall span{font-size:16px;line-height:1.35;margin-top:4px}#wall button::after{content:attr(data-mine);position:absolute;right:14px;top:14px;background:#1c62d1;color:#fff;font-weight:700;font-size:14px;border-radius:14px;padding:3px 11px;opacity:0}#wall button[aria-pressed=true]::after{opacity:1}#wall button:focus-visible{outline-offset:-5px}
+#dressUp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:24px 56px;padding-block:34px;background:var(--paper2)}#dressUp>div:first-child{display:grid;gap:22px;align-content:start}#dressUp>div:last-child{display:grid;gap:22px}.infos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.infos button{background:var(--paper);border-radius:16px;padding:4px 4px 8px;font-weight:600;font-size:14px;line-height:1.15;display:grid;justify-items:center}.infos canvas{width:80px;height:66px}.infos button[aria-pressed=true]{background:var(--blue);color:#fff}#dressUp h3{font-size:19px;margin-bottom:10px}#dressUp .o{display:flex;flex-wrap:wrap;gap:8px}#dressUp .chip{background:var(--paper)}#dressUp .chip[aria-pressed=true]{background:var(--blue)}#col button{width:44px;height:44px;border-radius:50%;background:var(--c);border:4px solid var(--paper);outline:2px solid transparent}#col button[aria-pressed=true]{outline:3px solid var(--blue)}
+#dressUp input{accent-color:var(--blue);width:100%;height:44px;max-width:320px}
+@media(max-width:860px){#dressUp{grid-template-columns:minmax(0,1fr)}}@media(max-width:1100px){#wall{grid-template-columns:repeat(3,minmax(0,1fr))}#wall canvas{height:clamp(150px,24vw,220px)}}@media(max-width:560px){#wall{grid-template-columns:repeat(2,minmax(0,1fr))}#wall canvas{height:190px}#wall button{padding:10px 14px 16px}}
+</style>
+<section id="pets">
+  <div class="band"><div class="in"><h2>Thirty-one pets, each with its own quirk</h2><p>Click the one you like and it stays with you as you look around the page.</p></div></div>
+  <div id="wall"></div>
+  <div id="dressUp" class="band"><div><div><h3>Color</h3><div class="o" id="col"></div></div><div><h3><label for="tam">Size</label></h3><input type="range" id="tam" min="60" max="150" value="92"></div></div><div><div><h3>On its head</h3><div class="infos" id="hatGrid"></div></div><div><h3>Clothes</h3><div class="infos" id="clothesGrid"></div></div></div></div>
+</section>
+
+<style>
+#signature{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(2,clamp(300px,27vw,400px))}#signature button{position:relative;text-align:left;color:#2b1912;overflow:hidden;background:var(--f)}#signature button:first-child{grid-row:1/3}#signature canvas{position:absolute;inset:0;width:100%;height:100%}#signature span{position:absolute;left:clamp(18px,2.4vw,34px);top:clamp(18px,2.2vw,30px);display:grid;gap:6px;max-width:29ch;font-size:17px;line-height:1.4}#signature b{font:800 clamp(26px,2.6vw,36px)/1.05 "Baloo 2","Trebuchet MS",sans-serif}#signature button:focus-visible{outline-offset:-6px}#unusual .in p{margin-top:12px}#unusual>.band{background:var(--paper);padding-bottom:34px}
+@media(max-width:860px){#signature{grid-template-columns:minmax(0,1fr);grid-template-rows:440px 380px 360px}#signature button:first-child{grid-row:auto}}
+</style>
+<section id="unusual"><div class="band"><div class="in"><h2>Each one moves its own way</h2><p>The toucan flies, the armadillo rolls into a ball, the otter slides on its belly and the sloth hangs from your buttons. These three also have their own way of dealing with what’s on the screen.</p></div></div>
+<div id="signature"><button data-k="chameleon" style="--f:#fffaf0"><canvas></canvas><span><b>Chameleon</b>Takes the color of whatever is under it, one part at a time. Leave it still and it vanishes, all but the eyes.</span></button><button data-k="octopus" style="--f:#b9c6f2"><canvas></canvas><span><b>Octopus</b>Walks on eight legs. While some hold it up, the others hug the button, type or do everything at once.</span></button><button data-k="dino" style="--f:#f5dd8e"><canvas></canvas><span><b>Dinosaur</b>Wants to touch everything, but its arms won’t reach. It ends up clicking with its nose.</span></button></div></section>
+
+<style>
+#grow .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 64px;grid-template-rows:auto 1fr;align-items:end}#grow .in>div:last-child{align-self:start}#grow h2+p{margin-top:12px}
+#sizeOf{grid-column:1;grid-row:1/3;align-self:center;width:100%;height:clamp(400px,43vw,580px)}#grow label{display:flex;align-items:baseline;gap:14px;margin-top:26px;font:800 30px/1 "Baloo 2","Trebuchet MS",sans-serif}#grow label span{font:600 17px/1 Figtree,sans-serif;color:var(--sub)}
+#days{width:100%;height:44px;accent-color:var(--blue);margin:4px 0 12px}
+#prizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#prizes button{background:var(--paper2);border-radius:18px;padding:6px 6px 10px;font-weight:600;font-size:15px;line-height:1.2;display:grid;justify-items:center;align-content:start}#prizes canvas{width:100%;height:84px}#prizes button.missing{color:var(--sub);background:none;box-shadow:inset 0 0 0 2px var(--paper2)}#prizes .missing canvas{opacity:.3}#prizes button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(max-width:860px){#grow .in{grid-template-columns:minmax(0,1fr)}#sizeOf{grid-row:auto;height:360px;margin-top:22px}#prizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section id="grow" class="band"><div class="in"><div><h2>It arrives as a baby and grows up with you</h2><p>It grows a little every day you use it. Along the way it learns tricks and earns clothes. The days don’t have to be in a row: if you skip a few, it waits for you.</p></div><canvas id="sizeOf"></canvas><div>
+<label for="days"><b id="dayN">Day 1</b><span id="stageN"></span></label><input type="range" id="days" min="1" max="40" value="1"><div id="prizes" role="group" aria-label="What it learns and what it earns"></div></div></div></section>
+
+<style>
+#clothes>.band{padding-bottom:30px;background:var(--paper)}#clothes .in p{margin-top:12px}
+#seasons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#seasons button{color:#2b1912;text-align:left;display:grid;align-content:start;position:relative;padding:0 18px 22px;background:var(--g)}#seasons canvas{background:var(--f);width:calc(100% + 36px);margin:0 -18px;height:clamp(230px,24vw,340px)}#seasons b{display:block;font:800 26px/1.1 "Baloo 2","Trebuchet MS",sans-serif}#seasons span{display:block;font-size:16px;line-height:1.35;margin-top:4px}#seasons i{position:absolute;right:14px;top:14px;background:#1c62d1;color:#fff;font:700 14px/1.5 Figtree,sans-serif;border-radius:14px;padding:3px 11px}#seasons button:focus-visible{outline-offset:-5px}
+@media(max-width:1000px){#seasons{grid-template-columns:repeat(6,minmax(0,1fr))}#seasons button{grid-column:span 2}#seasons button:nth-child(n+4){grid-column:span 3}#seasons canvas{height:clamp(210px,34vw,320px)}}@media(max-width:560px){#seasons{grid-template-columns:repeat(2,minmax(0,1fr))}#seasons button,#seasons button:nth-child(n+4){grid-column:auto}#seasons button:last-child{grid-column:1/-1}#seasons b{font-size:23px}#seasons button{padding-inline:14px}#seasons canvas{width:calc(100% + 28px);margin:0 -14px}}
+</style>
+<section id="clothes"><div class="band"><div class="in"><h2>It dresses for the season</h2><p>It checks the calendar and where you live: on the same day it pulls on a wool hat in Madrid, it gets out the straw hat in Buenos Aires.</p></div></div><div id="seasons" role="group" aria-label="Seasonal clothes"></div></section>
+
+<style>
+#two{background:var(--mango)}#two .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:26px 50px;align-items:center}#two p{margin-top:12px}#game{width:100%;height:clamp(320px,33vw,440px)}
+#beat{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:24px}#beat button{height:64px;border-radius:20px;background:var(--paper);overflow:hidden;font-weight:700;font-size:15px}#beat canvas{width:100%;height:64px}#beat button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(max-width:860px){#two .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="two" class="band"><div class="in"><div><h2>It’s more fun with two</h2><p>Pick a companion and it shows up right here on this page. It follows your pet, waits off to the side and, when you leave the mouse still, the two of them start playing.</p><div id="beat" role="group" aria-label="Company"></div></div><canvas id="game"></canvas></div></section>
+
+<style>
+#video{background:var(--paper2)}#video .in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:30px 64px;align-items:center}#take{width:100%;max-width:480px;aspect-ratio:1;border-radius:26px;justify-self:center}#video h2+p{margin-top:12px}
+#video form{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}#video input{flex:1 1 220px;min-height:50px;border:0;border-radius:25px;padding:0 22px;background:var(--paper);font-weight:700}#video form .b{flex:none}#video form .b[disabled]{opacity:.55}#takeN{margin-top:12px;color:var(--sub);min-height:1.55em}
+@media(max-width:860px){#video .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="video" class="band"><div class="in"><canvas id="take" role="img" aria-label="Preview of your pet’s video"></canvas><div><h2>A video to show it off</h2><p>Give it a name and eight seconds later you have a square video, ready to send in a chat or post. It’s made in your browser and stays on your computer.</p>
+<form id="records" novalidate><input id="name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="What’s its name?" aria-label="Your pet’s name"><button class="b" id="recordsB">Record video</button></form><p id="takeN" role="status"></p></div></div></section>
+
+<style>
+#gait{position:relative;background:var(--sky);overflow:hidden}#gait canvas{width:100%;height:clamp(330px,36vw,470px)}
+#gait .in{position:absolute;inset:clamp(30px,4vw,56px) max(5vw,18px) auto;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}#gait h2{max-width:17ch}#gait .o{display:flex;gap:8px;flex-wrap:wrap}#gait .chip{background:var(--paper)}#gait .chip[aria-pressed=true]{background:var(--blue)}
+@media(max-width:860px){#gait canvas{height:460px}}
+</style>
+<section id="gait"><canvas id="hint"></canvas><div class="in"><h2>It walks, trots or runs to match your hand</h2><div class="o" id="step" role="group" aria-label="Speed"></div></div></section>
+
+<style>
+#faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:30px 22px;margin-top:36px}#faces button{display:grid;gap:10px;justify-items:center;font-weight:700}#faces canvas{width:100%;aspect-ratio:1;border-radius:50%;background:var(--f)}
+@media(max-width:860px){#faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}}@media(max-width:430px){#faces{column-gap:8px}#faces button{font-size:14px}}@media(max-width:350px){#faces button{font-size:13px}#dock{gap:2px}#dock button{font-size:12px}}
+</style>
+<section id="expressions" class="band"><div class="in"><h2>Twelve faces to say how it feels</h2><p style="margin-top:12px">Click one and your pet copies it.</p><div id="faces"></div></div></section>
+
+<style>
+#getIt{background:var(--tomatoRed);color:#fffaf0}#getIt h2+p{margin-top:12px}
+#so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:130px}#so article{background:var(--paper);color:var(--ink);border-radius:26px;padding:30px 26px 26px;display:grid;gap:12px;align-content:start;position:relative}#so canvas{position:absolute;left:50%;top:-146px;width:210px;height:160px;translate:-50% 0;pointer-events:none}
+#so h3{font-size:30px}#so article>p{font-size:16px;color:var(--sub);min-height:3.1em}#so ol{margin:4px 0 0;padding-left:1.25em;display:grid;gap:6px;font-size:16px;align-content:start}#so .b{width:100%}#so small{font-size:15px;text-align:center;color:var(--sub);margin-top:-4px}#so .b[aria-disabled]{background:var(--paper2);color:var(--sub)}#so em{font-style:normal;font:700 14px/1 Figtree,sans-serif;background:var(--blue);color:#fff;border-radius:14px;padding:6px 11px;vertical-align:5px;margin-left:8px;white-space:nowrap}
+#stuck{margin:26px auto 0;text-align:center}#stuck a{display:inline-grid;place-items:center;min-height:44px;font-weight:600}
+@media(max-width:860px){#so{grid-template-columns:minmax(0,1fr);gap:150px}#so article>p{min-height:0}}
+</style>
+<section id="getIt" class="band"><div class="in"><h2>Let it loose on your whole computer</h2><p>It’s a small app: open it, pick your pet and that’s it. You don’t need an account.</p><div id="so"></div><p id="stuck"><a href="#wontOpen">Your computer won’t open it? Here’s what to do</a></p></div></section>
+
+<style>
+#your-web{background:var(--mango)}#your-web .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px 60px;align-items:center}#your-web p{margin-top:12px}
+#codeBox{background:#2b1912;color:#ffe9c9;border-radius:20px;padding:18px 22px 20px}#codeBox div{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}#codeBox pre{margin:10px 0 0;overflow-x:auto;font:500 15px/1.7 ui-monospace,Menlo,Consolas,monospace}#codeBox button{background:#fffaf0;color:#2b1912;border-radius:22px;min-height:44px;padding:0 18px;font-weight:700}#codeBox pre+div{margin-top:18px;padding-top:14px;border-top:1.5px solid #6b4a38}
+@media(max-width:860px){#your-web .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="your-web" class="band"><div class="in"><div><h2>It can live on your website too</h2><p>It’s a single file with no dependencies. Visitors see your pet instead of the arrow while they’re on your site, and your buttons can tell it what just happened.</p><p id="getJs" hidden><a class="b" href="pet-cursor.js" download style="margin-top:8px">Download pet-cursor.js</a></p></div>
+<div id="codeBox"><div>Just before the closing body tag<button id="copyOf">Copy</button></div><pre id="line" translate="no"></pre><div>On a button that deletes</div><pre translate="no">&lt;button data-pet-event="delete"&gt;Delete&lt;/button&gt;</pre></div></div></section>
+
+<style>
+#privacy .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:30px 48px;align-items:start}#privacy ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px}#privacy li{padding-left:34px;position:relative}#privacy li svg{position:absolute;left:0;top:3px;width:22px;height:22px}#privacy h2+p{margin-top:14px}
+@media(max-width:980px){#privacy .in{grid-template-columns:repeat(2,minmax(0,1fr))}#privacy .in>div:first-child{grid-column:1/-1}}@media(max-width:560px){#privacy .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="privacy" class="band"><div class="in"><div><h2>It knows you’re typing, never what you type</h2><p>Everything happens inside your computer. One switch turns the reactions off, and the pet is still your mouse.</p></div>
+<div><h3>What it notices</h3><ul id="yes"></ul></div><div><h3>What it doesn’t do</h3><ul id="no"></ul></div></div></section>
+
+<style>
+#questions{background:var(--paper2)}#questions .in{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:26px 60px}#doubt{width:100%;height:330px;margin-top:20px}#questions details{border-top:2px solid var(--paper)}#questions details:last-child{border-bottom:2px solid var(--paper)}#questions summary{font:700 20px/1.25 "Baloo 2","Trebuchet MS",sans-serif;padding:16px 40px 16px 0;list-style:none;position:relative}#questions summary::-webkit-details-marker{display:none}#questions summary::after{content:"";position:absolute;right:8px;top:24px;width:10px;height:10px;border:solid var(--ink);border-width:0 3px 3px 0;rotate:45deg;transition:rotate .2s}#questions details[open] summary::after{rotate:225deg;top:28px}#questions details p{padding:0 0 20px}#questions code{font:500 .86em/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--paper);border-radius:7px;padding:2px 7px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}#questions p a{font-weight:700}
+@media(max-width:860px){#questions .in{grid-template-columns:minmax(0,1fr)}#doubt{display:none}}
+</style>
+<section id="questions" class="band"><div class="in"><div><h2>Frequently asked questions</h2><canvas id="doubt"></canvas></div><div>
+<details open><summary>Will my click land where I want it?</summary><p>Yes. A small dot marks the exact spot and the paw reaches right to it. If you’d like to see your usual arrow as well, turn it on in the settings.</p></details>
+<details><summary>How do I get my arrow back in a hurry?</summary><p>Press Ctrl+Alt+M on Windows and Linux, or Control+Option+Command+M on Mac. The pet goes off to rest and your arrow returns. The same shortcut brings the pet back.</p></details>
+<details><summary>Why does my computer warn me about the app?</summary><p id="wontOpen">Because it isn’t signed with an Apple or Microsoft certificate yet, so your computer can’t tell who made it. You allow it once and after that it opens like any other app.</p><p><b translate="no">Mac.</b> <span>Double-click the app and press Done. Then go to System Settings → Privacy &amp; Security, scroll down and click Open Anyway. On macOS 14 or earlier you can also right-click the app and choose Open.</span></p><p><span>If macOS says the app “is damaged”, or the Open Anyway button isn’t there, open Terminal, paste this line and press Return:</span> <code translate="no">xattr -dr com.apple.quarantine "/Applications/Pet Cursor.app"</code></p><p><b translate="no">Windows.</b> <span>On the blue SmartScreen notice, click More info and then Run anyway. To skip the notice, right-click the .zip before you extract it, choose Properties, tick Unblock and press OK.</span></p><p><b translate="no">Linux.</b> <span>Open a terminal in the folder and run</span> <code translate="no">bash install.sh</code>. <span>It doesn’t ask for a password. If you see “permission denied”, you probably ran it with ./ at the front: use bash instead.</span></p><p><a href="https://github.com/SeanLuis/pets#troubleshooting">More fixes on GitHub</a></p></details>
+<details><summary>What if I don’t use it for a few days?</summary><p>That’s fine, it waits just as you left it. Only the days it spends with you count, and you never lose progress. Its age is saved on your computer and, if you’d rather have a grown-up from the start, you can choose that in the settings.</p></details>
+<details><summary>Does it get in the way when I work?</summary><p>It walks beside the pointer, clicks go straight through it and, if you leave the mouse still, it sits down and falls asleep. You can turn off the reactions, the sounds or both.</p></details>
+<details><summary>How does the chameleon copy colors?</summary><p>On a web page it reads the background and text color of whatever is under it. On Windows and Linux it looks at the color of three points on the screen around it and forgets them right away. On Mac it uses the color of the open app’s icon, because looking at the screen needs a permission that isn’t worth giving. Turning see-through works the same everywhere.</p></details>
+<details><summary>Does it work on any Linux?</summary><p>It works on GNOME 45 to 50 and on X11 desktops such as Cinnamon, Xfce or MATE. KDE on Wayland isn’t supported yet. On GNOME it doesn’t recognize the save, find, cut, paste and undo shortcuts; everything else works.</p></details>
+<details><summary>What about phones?</summary><p>Phones don’t have a pointer, so there’s no app for them. On a web page you can make it appear wherever someone taps the screen by adding <code translate="no">data-touch-too="yes"</code>.</p></details>
+<details><summary>How do I remove it?</summary><p><span>Quit it from its menu and delete it. On Linux, run this in the folder you downloaded:</span> <code translate="no">bash install.sh --remove</code></p></details>
+</div></div></section>
+</main>
+
+<style>
+footer{background:#2b1912;color:#ffe9c9;padding-bottom:30px}footer canvas{width:100%;height:150px;background:var(--paper2)}footer .in{padding:26px max(5vw,18px) 0;display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center;max-width:none}footer b{font:800 24px/1 "Baloo 2","Trebuchet MS",sans-serif;margin-right:auto}footer nav{display:flex;flex-wrap:wrap;gap:0 22px}footer a{min-height:44px;display:grid;place-items:center;text-decoration:none;font-weight:600}footer p{width:100%;font-size:15px;max-width:none}
+</style>
+<footer><canvas id="parade"></canvas><div class="in"><b translate="no">Pet Cursor</b><nav aria-label="Footer"><a href="#getIt">Download</a><a href="#pets">Pets</a><a href="#your-web">For your site</a><a href="#privacy">Privacy</a><a href="#questions">FAQ</a><a id="snippet" hidden>Code on GitHub</a></nav><p>Original drawings, animations and code.</p></div></footer>
+
+<script>
+const I18N = /*I18N*/{}, tr = (s, ...v) => String(I18N[s] ?? s).replace(/\{(\d)\}/g, (_, i) => v[i]); PetCursor.translate(I18N);
+/* Where the apps live. If a link is empty, its button stays off. */
+const DOWNLOADS = { mac: '', windows: '', linux: '' };
+const VERSION = '', WEIGHT = {}, REPO = ''; // filled in by build-site.py
+const PLAY = false; // true when play.html sits next to this page
+{
+const C = PetCursor, M = C.PETS, $ = i => document.getElementById(i), thin = matchMedia('(hover:hover) and (pointer:fine)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, T = Math.PI * 2;
+const info = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('mc-' + k)); localStorage.setItem('mc-' + k, JSON.stringify(v)); } catch (e) { return null; } };
+let g = info('sitio') || {}; const yo = { pet: M[g.pet] ? g.pet : 'capybara', color: null, head: null, size: g.size || 92, clothes: g.clothes || 'seasonal', friend: M[g.friend] ? g.friend : '', name: g.name || '' }; yo.color = M[yo.pet].colors[g.color] ? g.color : Object.keys(M[yo.pet].colors)[0]; yo.head = g.clothes && g.head || 'seasonal'; let days = 40; const itsFriend = () => yo.friend && yo.friend !== yo.pet ? { pet: yo.friend, head: yo.head === 'seasonal' ? 'seasonal' : null, clothes: yo.clothes === 'seasonal' ? 'seasonal' : 'none' } : '';
+const large = () => innerWidth > 860 ? 1.6 : 1.15; let onTable = true, sizeOf = yo.size * large(), mc = C({ ...yo, friend: itsFriend(), size: sizeOf, touchToo: true });
+
+/* ── drawings: one clock for all of them, and only the ones in view ── */
+const seenOnes = new Map(), eye = new IntersectionObserver(l => l.forEach(e => { const v = seenOnes.get(e.target); if (v) v.si = e.isIntersecting; }), { rootMargin: '80px' });
+function canvasEl(c, f) { const v = { c, f, si: false, x: c.getContext('2d') }; seenOnes.set(c, v); eye.observe(c); return v; }
+function paintOn(v, t) { const d = Math.min(2, devicePixelRatio || 1), w = v.c.clientWidth, h = v.c.clientHeight; if (!w) return; if (v.c.width !== Math.round(w * d) || v.c.height !== Math.round(h * d)) { v.c.width = Math.round(w * d); v.c.height = Math.round(h * d); } v.x.setTransform(d, 0, 0, d, 0, 0); v.x.clearRect(0, 0, w, h); v.f(v.x, w, h, t); }
+const mine = o => ({ pet: yo.pet, color: yo.color, head: yo.head, clothes: yo.clothes, ...o }), en = (x, a, b, o) => { x.save(); x.translate(a, b); C.draw(x, o); x.restore(); };
+const pr = document.createElement('canvas').getContext('2d'), SP = Math.sin(C.TILT), CP = Math.cos(C.TILT), heads = {}; // where the head ends up, to frame it
+const head = (m, clip, yaw) => heads[m + clip] || (heads[m + clip] = [0, .25, .5, .75].map(q => { const h = C.draw(pr, { pet: m, clip, t: C.CLIPS[clip].d * q, yaw, S: 1, shadow: false, effects: false }).hc; return [h[0], h[1] * SP - h[2] * CP]; }).reduce((a, b) => [a[0] + b[0] / 4, a[1] + b[1] / 4], [0, 0]));
+/* each frame redraws the ones that have waited longest first, and only while there is time to spare: that way the pet following the mouse never stutters */
+const clock = ms => { requestAnimationFrame(clock); const l = []; for (const v of seenOnes.values()) if (v.si && (v.u == null || ms - v.u >= (v.each || 15))) l.push(v); l.sort((a, b) => (a.u || 0) - (b.u || 0)); const finish = performance.now() + 6; for (const v of l) { paintOn(v, ms / 1000); v.u = ms; if (performance.now() > finish) break; } };
+canvasEl($('logo'), (x, w, h) => { x.beginPath(); x.arc(w / 2, h / 2, w / 2, 0, T); x.fillStyle = M[yo.pet].background; x.fill(); x.clip(); const S = w * .62, q = head(yo.pet, 'idle', 1.15); en(x, w * .5 - q[0] * S, h * .56 - q[1] * S, mine({ clip: 'idle', t: 0, yaw: 1.15, S, shadow: false })); }).each = 1e9;
+
+/* they all look at the mouse: eyes first, then the head */
+let mousePos = null; addEventListener('pointermove', e => { if (e.pointerType !== 'touch') mousePos = [e.clientX, e.clientY]; }, { passive: true }); const turns = new WeakMap(), limit = (v, a, b) => Math.max(a, Math.min(b, v));
+function peek(c, yaw) { const r = c.getBoundingClientRect(), E = mc.state, p = mousePos || (E ? [E.x, E.y - sizeOf * .4] : null), s = turns.get(c) || [0, 0, 0, 0]; let hy = 0, hp = 0; if (p) { hy = limit(Math.atan2(230, p[0] - r.left - r.width / 2) - yaw, -.95, .95); hp = limit((r.top + r.height * .5 - p[1]) / 430, -.42, .36); } s[2] += (hy - s[2]) * .3; s[3] += (hp - s[3]) * .3; s[0] += (hy * .72 - s[0]) * .13; s[1] += (hp - s[1]) * .13; turns.set(c, s); return { hy: s[0], hp: s[1], mx: limit(s[2] * .8 + (s[2] * .72 - s[0]) * 2, -1, 1), my: limit(s[3] * 1.5, -1, 1) }; }
+
+/* ── the ones waiting on the hills ── */
+const PEOPLE = [['toucan', 168, 1, 37], ['kangaroo', 392, 1, 39], ['octopus', 902, 1, 42], ['dino', 1052, 0, 31], ['sloth', 1212, 0, 32], ['chameleon', 1352, 1, 38]], hills = [...document.querySelectorAll('#playground .f g[stroke] path')].slice(0, 3);
+{ const l = PEOPLE.find(q => q[0] === yo.pet); if (l) l[0] = 'cat'; $('stripe').innerHTML = PEOPLE.map(() => '<button><canvas></canvas></button>').join(''); }
+const labels = () => PEOPLE.forEach((q, i) => { const b = $('stripe').children[i]; b.title = M[q[0]].name; b.setAttribute('aria-label', tr('Choose {0}', M[q[0]].name.toLowerCase())); });
+function locate() {
+  const f = document.querySelector('#playground .f').getScreenCTM(), r = $('playground').getBoundingClientRect(), coverUp = [...$('hello').children, $('note'), $('items')].map(e => e.getBoundingClientRect()); if (!f || innerWidth <= 860) return;
+  PEOPLE.forEach(([, x, l, S0], i) => { const b = $('stripe').children[i], c = hills[l]; let a = 0, p; do { p = c.getPointAtLength(a); a += 6; } while (p.x < x && a < 3e3); const S = S0 * limit(f.a, .85, 1.25), X = f.a * p.x + f.e, Y = f.d * p.y + f.f + 4, w = S * 2.9, h = S * 3; b.style.cssText = `left:${X - r.left}px;top:${Y - r.top}px;width:${w}px;height:${h}px`; b.hidden = X < 40 || X > innerWidth - 40 || coverUp.some(q => X + S > q.left && X - S < q.right && Y > q.top - 6 && Y - S * 1.9 < q.bottom); });
+}
+locate(); labels(); addEventListener('resize', locate); document.fonts && document.fonts.ready.then(locate);
+[...$('stripe').children].forEach((b, i) => {
+  let g = null, t0 = 0, sig = 2 + i * 1.7; b.onclick = () => { const k = PEOPLE[i][0]; changes({ pet: k, color: Object.keys(M[k].colors)[0] }); says(tr('Say hi to your new mouse: {0}.', M[k].name.toLowerCase())); };
+  canvasEl(b.firstChild, (x, w, h, t) => { const k = PEOPLE[i][0], S = w / 2.9, yaw = PEOPLE[i][1] < 700 ? .95 : 2.2; if (!g && t > sig && !calm) { const l = ['tiltHead', 'sniff', 'housefly', 'eat', 'yawn', M[k].quirk]; g = l[Math.floor(Math.random() * l.length)]; t0 = t; } let s = t - t0; if (g && s > C.CLIPS[g].d) { g = null; sig = t + 3 + Math.random() * 6; }
+    en(x, w * .5, h * .88, { pet: k, head: 'seasonal', clothes: 'seasonal', clip: g || 'idle', t: g ? s : calm ? 0 : t + i * .9, yaw, S, longer: g ? null : peek(b, yaw) }); }).each = 24;
+});
+
+/* ── practice desktop ── */
+const NS = i => `<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${i}"/></svg>`, says = t => $('says').textContent = t, passes = (q, t) => { if (t) says(t); mc.event(q); };
+{ let s = ''; for (let i = 0; i < 10; i++) { const a = 96 + i * 68, b = 672 + (i % 2) * 17 + Math.sin(i * .5) * 6; s += `<g transform="translate(${a} ${b}) rotate(88) scale(1.05 .8)"><ellipse cy="4" rx="7" ry="6"/><circle cx="-8" cy="-3" r="2.8"/><circle cx="-3" cy="-7.5" r="3"/><circle cx="3" cy="-7.5" r="3"/><circle cx="8" cy="-3" r="2.8"/></g>`; } $('steps').innerHTML = s; }
+let nn = 1, chosen = null, copied = null, trash = 0, charge = 64, usb = null; const items = $('items');
+function item(ic, n, isBorn = true) { const b = document.createElement('button'); b.innerHTML = NS(ic); b.append(n); b.dataset.i = ic; b.dataset.n = n; if (isBorn) b.className = 'isBorn'; b.setAttribute('aria-pressed', false); const l = [...items.children].filter(q => q.id !== 'bin'); if (l.length > 3) { const v = l.find(q => q !== usb && q !== chosen); if (v) v.remove(); } items.insertBefore(b, $('bin')); drags(b); b.onclick = () => chooses(b === chosen ? null : b); return b; }
+function chooses(b) { chosen = b; for (const q of items.children) if (q.id !== 'bin') q.setAttribute('aria-pressed', q === b); if (b) says(tr('“{0}” is selected. Copy it or drag it to the trash.', b.dataset.n)); }
+function strip(b) { if (b === usb) { usb = null; put('usb', false); } if (b === chosen) chosen = null; b.remove(); trash++; bin(); passes('delete', tr('“{0}” went to the trash.', b.dataset.n)); }
+function bin() { $('bin').lastChild.textContent = trash ? tr('Trash ({0})', trash) : tr('Trash'); }
+function drags(b) {
+  let x0, y0, va = false; const over = e => { const r = $('bin').getBoundingClientRect(); return e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14; };
+  b.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; va = false; b.setPointerCapture(e.pointerId); });
+  b.addEventListener('pointermove', e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (!va && Math.hypot(dx, dy) < 7) return; va = true; b.classList.add('wears'); b.style.translate = `${dx}px ${dy}px`; $('bin').classList.toggle('over', over(e)); });
+  const finish = e => { if (x0 == null) return; x0 = null; b.classList.remove('wears'); $('bin').classList.remove('over'); if (va && e.type === 'pointerup' && over(e)) strip(b); else if (va) { b.style.translate = ''; b.addEventListener('click', q => q.stopImmediatePropagation(), { once: true, capture: true }); } };
+  b.addEventListener('pointerup', finish); b.addEventListener('pointercancel', finish); b.addEventListener('keydown', e => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('bin').focus(); strip(b); } });
+}
+items.innerHTML = `<button id="bin">${NS('bin')}${tr('Trash')}</button>`; item('leaf', tr('recipe'), false); item('photo', tr('beach'), false);
+$('bin').onclick = () => { if (chosen) return strip(chosen); if (!trash) return says(tr('The trash is empty. Drag something here.')); trash = 0; bin(); passes('emptyTrash', tr('Trash emptied.')); };
+const DOCK = [['ball', 'ball', tr('Ball')], ['brandNew', 'leaf', tr('New')], ['folder', 'folder', tr('Folder')], ['fetchIt', 'box', tr('Download')], ['copy', 'copyOf', tr('Copy')], ['screenshot', 'camera', tr('Capture')], ['music', 'note', tr('Music'), 1], ['usb', 'usb', 'USB', 1], ['lamp', 'plug', tr('Charger'), 1], ['mute', 'voice', tr('Mute'), 1]], put = (k, v) => $('d-' + k).setAttribute('aria-pressed', v), thisOne = k => $('d-' + k).getAttribute('aria-pressed') === 'true';
+$('dock').innerHTML = DOCK.map(([k, i, n, p]) => `<button id="d-${k}"${p ? ' aria-pressed="false"' : ''}>${NS(i)}<span>${n}</span></button>`).join('');
+const battery = () => { const l = thisOne('lamp'); $('bat').style.setProperty('--p', charge + '%'); $('bat').style.setProperty('--k', l ? '#4c9a3f' : charge < 21 ? '#d8402c' : 'var(--ink)'); $('by').textContent = tr('{0}%', charge); };
+const DOES = {
+  ball() { const q = $('d-ball').getBoundingClientRect(); mc.ball({ x: q.left + q.width / 2, y: q.top - sizeOf * .7 }); says(tr('It fetches it. Run the mouse over the ball to kick it.')); },
+  brandNew() { item('leaf', tr('note {0}', nn++)).dataset.note = 1; passes('create', tr('You made a note.')); }, folder() { item('folder', tr('stuff {0}', nn++)); passes('folder', tr('You made a folder.')); },
+  fetchIt() { let p = 0; const id = setInterval(() => { p = Math.min(100, p + 9); says(tr('Downloading {0}… {1}%', tr('photos.zip'), p)); if (p === 100) { clearInterval(id); item('box', tr('photos.zip')); passes('download', tr('{0} finished downloading.', tr('photos.zip'))); } }, 70); },
+  copy() { const s = $('d-copy').lastChild; if (copied) { item(copied[0], tr('{0} copy', copied[1])); copied = null; s.textContent = tr('Copy'); passes('paste', tr('You pasted a copy.')); return; } const b = chosen || items.querySelector('button:not(#bin)'); if (!b) return says(tr('There’s nothing to copy. Make something first.')); copied = [b.dataset.i, b.dataset.n]; s.textContent = tr('Paste'); passes('copy', tr('You copied “{0}”. Now you can paste it.', b.dataset.n)); },
+  screenshot() { const f = $('flash'); setTimeout(() => { f.classList.remove('replay'); f.offsetWidth; f.classList.add('replay'); item('photo', tr('capture {0}', nn++)); }, calm ? 0 : 820); passes('screenshot', tr('Screenshot taken.')); },
+  music() { const v = !thisOne('music'); put('music', v); mc.event('music', v); says(v ? tr('Music’s on. Leave the mouse still and it puts on its headphones.') : tr('The music stopped.')); },
+  usb() { if (usb) { usb.remove(); usb = null; put('usb', false); passes('close', tr('You unplugged the USB drive.')); } else { usb = item('usb', 'USB'); put('usb', true); passes('usb', tr('You plugged in a USB drive. It gives it a sniff, just in case.')); } },
+  lamp() { const v = !thisOne('lamp'); put('lamp', v); charge = v ? 64 : 12; battery(); passes(v ? 'power' : 'battery', v ? tr('You plugged in the charger.') : tr('12% battery left.')); },
+  mute() { const v = !thisOne('mute'); put('mute', v); mc.update({ sound: !v && !!yo.sound }); if (v) passes('silence', tr('All quiet.')); else { mc.play('yell'); says(tr('The sound is back.')); } }
+};
+for (const [k] of DOCK) $('d-' + k).onclick = DOES[k]; battery(); const clockTime = () => $('clockTime').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); clockTime(); setInterval(clockTime, 15000);
+
+/* it looks bigger on the desktop; further down the page it takes the chosen size */
+const measures = () => { const b = $('playground').getBoundingClientRect(), y = mc.state ? mc.state.my : 0; onTable = !!demo || (y < b.bottom && b.bottom > 80); }; let tM = 0;
+const grow = () => { requestAnimationFrame(grow); if (!mc.state) return; measures(); const q = yo.size * (onTable ? large() : 1); if (Math.abs(q - sizeOf) < .5) return; const n = performance.now(); if (n - tM < 30) return; tM = n; sizeOf += (q - sizeOf) * .3; if (Math.abs(q - sizeOf) < 1) sizeOf = q; mc.update({ size: sizeOf }); };
+/* while someone types, the pet moves beside the window so it doesn’t cover the text */
+const spot = () => { const n = $('note').getBoundingClientRect(), t = sizeOf; return innerWidth > 860 ? n.left - $('hello').getBoundingClientRect().right < t * 1.2 ? [n.left + t * .55, n.bottom + t * .8] : [n.left - t * .62, n.bottom - 8] : [Math.min(innerWidth - t * .8, n.right - t * .7), n.bottom + t * .55]; };
+const LIST = tr('For today:') + '\n– ' + tr('water the plants') + '\n', LAST = '– ' + tr('call grandma'); let outfit = 0; $('text').addEventListener('focus', e => { const x = e.target; if (x.dataset.replay) return; x.dataset.replay = 1; stops(); x.value = LIST + '– '; setTimeout(() => x.setSelectionRange(x.value.length, x.value.length)); });
+$('text').addEventListener('input', e => { if (e.isTrusted) { stops(); says(/^delete/.test(e.inputType) ? tr('It erases with you.') : tr('It types at your pace.')); if (!mc.state) return; const n = $('note').getBoundingClientRect(), E = mc.state, lid = E.x > n.left - sizeOf * .5 && E.x < n.right + sizeOf * .5 && E.y > n.top && E.y < n.bottom + sizeOf * .6; if (lid || outfit) { outfit = 1; if (!E.script) mc.ir(() => outfit ? spot() : null); } } });
+addEventListener('pointermove', e => { if (e.isTrusted && e.pointerType !== 'touch' && outfit && Math.hypot(e.movementX, e.movementY) > 1) { outfit = 0; mc.state.script = null; } }, { passive: true });
+
+/* until someone moves the mouse, the pet shows off what it can do on its own */
+let demo = 0; const waiting = ms => new Promise(r => setTimeout(r, ms)), together = (id, dx = 0, dy = 0) => () => { const r = $(id).getBoundingClientRect(); return [r.left + r.width / 2 + dx, r.bottom + dy]; };
+function stops() { if (!demo) return; demo = 0; if (mc.state) { mc.state.script = null; mc.state.ownPet = false; if (!thin) mc.state.seen = true; } }
+async function show() {
+  const E = mc.state, livePet = demo = {}, followsOn = () => demo === livePet, ve = f => mc.ir(() => followsOn() ? f() : null), tx = $('text'), base = LIST, longer = LAST;
+  tx.value = base; const p0 = spot(); E.x = Math.max(-60, p0[0] - 420); E.y = p0[1] + 60; E.mx = p0[0] + sizeOf; E.my = p0[1] - 30; ve(spot); if (calm) { E.x = p0[0]; E.y = p0[1]; tx.value = base + longer; return; }
+  await waiting(1900); for (;;) {
+    for (const l of longer) { if (!followsOn()) return; tx.value += l; mc.event('keypress'); await waiting(l === ' ' ? 150 : 95); } await waiting(1500); if (!followsOn()) return;
+    DOES.brandNew(); await waiting(2700); if (!followsOn()) return; DOES.fetchIt(); await waiting(4200); if (!followsOn()) return; const b = [...items.children].find(q => q.dataset.note); if (b) strip(b); await waiting(3000); if (!followsOn()) return;
+    for (let i = 0; i < longer.length; i++) { if (!followsOn()) return; tx.value = tx.value.slice(0, -1); mc.event('erases'); await waiting(60); } await waiting(500); if (!followsOn()) return; E.script = null; E.mx = E.x - E.flank * sizeOf * .66; E.my = E.y - sizeOf * .42; mc.ball({ x: E.x, y: E.y - sizeOf * .8, vx: sizeOf * (E.x < innerWidth * .5 ? 7 : -7), vy: 0 }); says(tr('Move the mouse and try it yourself.')); await waiting(4600); if (!followsOn()) return; ve(spot); await waiting(1500); if (!followsOn()) return;
+  }
+}
+for (const n of ['pointermove', 'pointerdown', 'keydown']) addEventListener(n, e => { if (e.isTrusted) stops(); }, { capture: true, passive: true });
+if (!thin) { /* on phones it keeps you company at the top and gets out of the way while you read */ let id; const store = () => { clearTimeout(id); id = setTimeout(() => { if (mc.state && !demo && $('playground').getBoundingClientRect().bottom < 120) mc.state.seen = false; }, 2200); }; addEventListener('scroll', () => { if (mc.state && !demo && $('playground').getBoundingClientRect().bottom < 60) mc.state.seen = false; }, { passive: true }); addEventListener('pointerdown', store, { passive: true }); }
+show(); grow();
+
+/* ── reactions ── */
+const R = [[tr('When you type'), [['typeOn', tr('You type'), tr('It opens its laptop and types at your pace.'), 4], ['erase', tr('You delete letters'), tr('It rubs them out as you backspace.'), 3], ['think', tr('You stop to think'), tr('It thinks along until something comes to it.')], ['undo', tr('You undo'), tr('It winds back time with its paw.')]]],
+  [tr('With your files'), [['create', tr('You create a file'), tr('It holds it up to show you.'), 0, { shownItem: 'leaf' }], ['create', tr('You create a folder'), tr('It shows it off with pride.'), 0, { shownItem: 'folder' }], ['receive', tr('A download finishes'), tr('It catches the box as it parachutes down.')], ['save', tr('You save'), tr('It hugs the floppy disk and gives the OK.')], ['toss', tr('You delete a file'), tr('It crumples it up and sinks it in the bin.')], ['emptyTrash', tr('You empty the trash'), tr('It tips it over and shakes until nothing’s left.')]]],
+  [tr('With what you copy'), [['copy', tr('You copy'), tr('It turns one sheet into two.')], ['cut', tr('You cut'), tr('It brings the scissors.')], ['paste', tr('You paste'), tr('It slaps the note down with both paws.')], ['search', tr('You search'), tr('Out comes the magnifying glass, and one very big eye.')]]],
+  [tr('With your computer'), [['greet', tr('You open an app'), tr('It welcomes it with a raised paw.')], ['goodbye', tr('You close an app'), tr('It waves goodbye.')], ['photo', tr('You take a screenshot'), tr('It poses for the photo.')], ['usb', tr('You plug in a USB drive'), tr('It gives it a sniff, just in case.')], ['plugIn', tr('You plug in the charger'), tr('You can see the power run through its body.')], ['tired', tr('The battery runs low'), tr('At 20% it runs out of steam.')], ['silence', tr('You mute the sound'), tr('It puts a paw to its lips.')], ['dance', tr('Music plays'), tr('It puts on its headphones and dances.'), 5], ['wait', tr('Something takes a while'), tr('It watches the sand run down.'), 3.2], ['yawn', tr('It’s past midnight'), tr('It yawns to let you know.')]]],
+  [tr('When you give it attention'), [['eat', tr('You give it a treat'), tr('Each pet has its favorite food.')], ['cuddles', tr('You pet it'), tr('Move the mouse slowly back and forth over it.'), 2.6], ['shakeOff', tr('You click nonstop'), tr('Its paw gets tired and it shakes it out.')], ['coffee', tr('You’ve been at it a while'), tr('It has a coffee so you’ll take a break too.')]]],
+  [tr('When it’s relaxed'), [['sniff', tr('It sniffs around'), tr('It checks the floor with its nose.')], ['housefly', tr('A fly goes by'), tr('Its eyes follow it until it takes a swipe.')], ['lick', tr('It grooms'), tr('It cleans up bit by bit, like any animal.')], ['scratch', tr('It scratches'), tr('With a back leg and its eyes closed.')], ['wallow', tr('It rolls around'), tr('On its back with its belly in the air.')], ['sneeze', tr('It sneezes'), tr('Its nose tickles and out it comes.')]]]];
+const own = k => k === 'lick' && M[yo.pet].two ? 'preen' : k; // birds preen their feathers
+const every = R.flatMap(r => r[1]); let which = 0, tA = 0, only = true;
+$('list').insertAdjacentHTML('beforeend', R.map(([n, l]) => `<div><h3>${n}</h3><div>${l.map(q => `<button class="chip" data-r="${every.indexOf(q)}">${q[1]}</button>`).join('')}</div></div>`).join(''));
+const nowMs = () => performance.now() / 1000; function acting(i) { which = i; tA = nowMs(); const q = every[i]; $('counts').firstChild.textContent = q[1]; $('counts').lastChild.textContent = q[2]; for (const b of $('list').querySelectorAll('[data-r]')) b.setAttribute('aria-pressed', +b.dataset.r === i); }
+$('list').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; only = false; $('counts').setAttribute('aria-live', 'polite'); acting(+b.dataset.r); };
+$('counts').setAttribute('aria-live', 'off'); acting(0);
+canvasEl($('showAct'), (x, w, h) => {
+  const q = every[which], cl = own(q[0]), k = C.CLIPS[cl], dur = q[3] || k.d, t = nowMs() - tA, S = Math.min(w * .32, h * .29, 200), ground = h * .76;
+  x.fillStyle = floorY; x.beginPath(); x.ellipse(w / 2, ground + S * .16, S * 1.9, S * .62, 0, 0, T); x.fill();
+  if (t > dur + 1.1) { if (only && !calm) acting((which + 1) % every.length); else tA = nowMs(); }
+  const v = t < dur; en(x, w / 2 - S * .3, ground, mine({ clip: v ? cl : 'idle', t: v ? t : t - dur, yaw: (k.viewOf || .3) * Math.PI, S, datum: q[4] || { hurry: .6 } }));
+});
+let floorY = ''; const tones = () => { const p = document.createElement('i'); p.style.color = 'light-dark(#ffe3a0,#2f6b80)'; document.body.append(p); floorY = getComputedStyle(p).color; p.remove(); }; tones(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', tones); new MutationObserver(tones).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+
+/* ── pets ── */
+const K = Object.keys(M); $('wall').innerHTML = K.map(k => `<button data-k="${k}" data-mine="${tr('Your pet')}"${/^(hamster|otter|anteater|armadillo|octopus)$/.test(k) ? ' class="w"' : ''} style="background:${M[k].background}"><canvas></canvas><b>${M[k].name}</b><span>${M[k].motto}</span></button>`).join('');
+let turnN = 0, tT = nowMs(), enc = -1; [...$('wall').children].forEach((b, i) => {
+  const k = K[i], man = C.CLIPS[M[k].quirk]; let t0 = -99; const replay = () => { if (nowMs() - t0 > man.d) t0 = nowMs(); }; b.onpointerenter = () => { enc = i; replay(); }; b.onpointerleave = () => enc = -1; b.onfocus = replay; b.replay = replay;
+  b.onclick = () => { replay(); changes({ pet: k, color: Object.keys(M[k].colors)[0] }); };
+  canvasEl(b.firstChild, (x, w, h, t) => { const s = nowMs() - t0, v = s < man.d && !(calm && s > 90), S = Math.min(w * .39, h * .45) * (/alpaca|unicorn|kangaroo|marmoset|anteater/.test(k) ? .88 : 1), si = k === yo.pet; en(x, w * .46, h * ({ otter: .74, anteater: .84, hamster: .87 }[k] || .9), { pet: k, color: si ? yo.color : null, head: si ? yo.head : null, clothes: si ? yo.clothes : null, clip: v ? M[k].quirk : 'idle', t: v ? s : calm ? 0 : t + i * .7, yaw: v && (M[k].quirk === 'tailChase' || M[k].quirk === 'somersault') ? .5 : v && i > 17 ? Math.PI * (man.viewOf ?? .3) : 1.05, S, longer: v ? null : peek(b, 1.05) }); }).each = 24;
+});
+if (!calm) setInterval(() => { if (enc < 0) { turnN = (turnN + 7) % K.length; $('wall').children[turnN].replay(); } }, 2600);
+/* ── the three that deal with the screen in their own way ── */
+{ const box = Object.fromEntries([...$('signature').children].map(b => [b.dataset.k, b.firstChild])); $('signature').onclick = e => { const b = e.target.closest('[data-k]'); if (b) changes({ pet: b.dataset.k, color: Object.keys(M[b.dataset.k].colors)[0] }); };
+  const STRIP = [['#fffaf0', '#8a7462'], ['#1c62d1', '#dce9ff'], ['#ffc94d', '#7a4a12'], ['#c43e29', '#ffe1d6'], ['#2b1912', '#cdb8a6'], ['#3f9d6a', '#e2f7e6']], hx = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)), mixCol = (a, b, k) => { const p = hx(a), q = hx(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); }, pe = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
+  canvasEl(box.chameleon, (x, w, h, t) => { // a page with stripes: it walks, stops, vanishes and moves on
+    const n = STRIP.length, y0 = h * .34, L = w / (n - 1.4), S = Math.min(h * .2, w * .17, 132), yp = h * .82, D = 19, u = calm ? 6.8 : t % D, going = u < D / 2, v = u % (D / 2), steps = [[0, .02, .36], [2.4, .36, .36], [5.4, .36, .98], [9.5, .98, .98]]; let j = 0; while (j < 2 && v >= steps[j + 1][0]) j++; const k = (v - steps[j][0]) / (steps[j + 1][0] - steps[j][0]), p = steps[j][1] + (steps[j][2] - steps[j][1]) * k, idle = j === 1, X = w * (.09 + .82 * (going ? p : 1 - p)), inv = idle ? pe((k - .14) / .2) * (1 - pe((k - .84) / .13)) : 0;
+    STRIP.forEach(([a, b], i) => { const q = -L * .55 + i * L; x.fillStyle = a; x.fillRect(q, y0, L + 1, h - y0); x.fillStyle = b; x.globalAlpha = .5; for (let r = 0; r < 9; r++) { const z = y0 + h * .055 + r * h * .068; x.beginPath(); x.roundRect(q + L * .13, z, L * [.7, .56, .74, .4][(r + i) % 4], Math.max(4, h * .012), 4); x.fill(); } x.globalAlpha = 1; });
+    const color = a => { const f = (a + L * .55) / L, i = Math.max(0, Math.min(n - 1, Math.floor(f))), e = f - i, m = Math.min(n - 1, i + 1), g = Math.max(0, i - 1), s = .07; const [A, B, K] = e > 1 - s ? [i, m, (e - 1 + s) / s / 2] : e < s ? [g, i, .5 + e / s / 2] : [i, i, 0]; return { c: mixCol(STRIP[A][0], STRIP[B][0], K), d: mixCol(STRIP[A][1], STRIP[B][1], K) }; }, d = going ? 1 : -1;
+    en(x, X, yp, { pet: 'chameleon', clip: idle ? 'idle' : 'walk', t: idle ? v : v * 1.25, yaw: going ? .2 : Math.PI - .2, S, longer: { invis: inv }, skin: { k: .9, cab: color(X + d * S * .42), cue: color(X), col: color(X - d * S * .75) } });
+  });
+  const batch = (c, t, k, yaw, S, plan, px, py) => (x, w, h, t) => { void c; let v = calm ? plan[0][1] * .4 : t % plan.reduce((a, q) => a + q[1], 0), i = 0; while (v >= plan[i][1]) v -= plan[i++][1]; const a = plan[(i + plan.length - 1) % plan.length]; en(x, w * px, h * py, { pet: k, clip: plan[i][0], t: v, yaw, S: Math.min(h * S, w * .24), de: v < .28 && !calm ? { clip: a[0], t: a[1], k: pe(v / .28) } : null }); };
+  canvasEl(box.octopus, batch(0, 0, 'octopus', 1.0, .25, [['multitask', 5], ['idle', 1.2], ['typeKeys8', 3], ['happy', 1.3]], .68, .86)); canvasEl(box.dino, batch(0, 0, 'dino', .36, .29, [['shortArms', 3.8], ['idle', 1.6]], .56, .86)); }
+const P = C.GARMENTS, SHORT = { ...C.SHORTS, strawHat: tr('Hat'), party: tr('Birthday'), helmet: tr('Spacesuit') }, wearsToday = () => C.dress({ pet: yo.pet, head: yo.head, clothes: yo.clothes }), infoDe = (k, n) => `<button data-k="${k}"><canvas></canvas>${n}</button>`;
+$('hatGrid').innerHTML = infoDe('seasonal', tr('Seasonal')) + infoDe('none', tr('None')) + Object.keys(P).filter(k => P[k].where === 'head').map(k => infoDe(k, SHORT[k] || P[k].n)).join(''); $('clothesGrid').innerHTML = infoDe('seasonal', tr('Seasonal')) + infoDe('none', tr('None')) + Object.keys(P).filter(k => P[k].where !== 'head').map(k => infoDe(k, SHORT[k] || P[k].n)).join('');
+const photos = []; for (const [id, q] of [['hatGrid', 'head'], ['clothesGrid', 'clothes']]) for (const b of $(id).children) { const k = b.dataset.k, v = canvasEl(b.firstChild, (x, w, h) => { const o = { pet: yo.pet, color: yo.color, head: 'none', clothes: 'none', [q]: k }; C.portrait(x, o, 0, 1, w, h - 1, q === 'head' || k === 'none' || P[k] && P[k].where === 'face' ? 'head' : 'body'); }); v.each = 1e9; photos.push(v); }
+function wearIt(k) { // one garment per spot; tapping it again takes it off
+  if (k === 'seasonal' || k === 'none') return changes({ clothes: k }); changes({ head: wearsToday().head, clothes: C.putOn(wearsToday().clothes, k) }); }
+function changes(o) { const i = o.pet ? PEOPLE.findIndex(q => q[0] === o.pet) : -1; if (i >= 0) { PEOPLE[i][0] = yo.pet; labels(); } Object.assign(yo, o); if (yo.friend === yo.pet) yo.friend = ''; info('sitio', { pet: yo.pet, color: yo.color, head: yo.head, clothes: yo.clothes, friend: yo.friend, name: yo.name, size: yo.size }); mc.update({ pet: yo.pet, color: yo.color, head: yo.head, clothes: yo.clothes, friend: itsFriend() }); if (o.pet) setTimeout(() => mc.play('jump'), 90); mark(); }
+function mark() {
+  const m = M[yo.pet]; for (const b of $('wall').children) b.setAttribute('aria-pressed', b.dataset.k === yo.pet); const pu = wearsToday().clothes.split(' '); for (const b of $('hatGrid').children) b.setAttribute('aria-pressed', b.dataset.k === yo.head); for (const b of $('clothesGrid').children) { const k = b.dataset.k; b.setAttribute('aria-pressed', yo.clothes === 'seasonal' || k === 'seasonal' || k === 'none' ? k === (yo.clothes || 'none') : pu.includes(k)); } for (const b of $('beat').children) { b.setAttribute('aria-pressed', b.dataset.k === yo.friend); b.hidden = b.dataset.k === yo.pet; } for (const v of photos) v.u = null; showPrizes(); $('tam').value = yo.size;
+  $('col').innerHTML = Object.entries(m.colors).map(([k, c]) => `<button data-k="${k}" title="${c.n}" aria-label="${c.n}" aria-pressed="${k === yo.color}" style="--c:${c.m1 ? `linear-gradient(135deg,${c.m1} 34%,${c.c} 34% 66%,${c.m2} 66%)` : c.f && c.e ? `linear-gradient(135deg,${c.c} 50%,${c.t} 50%)` : c.p && m.mask === 'eyePatches' ? c.p : c.c}"></button>`).join('');
+  seenOnes.get($("logo")).u = null; $('line').textContent = `<script src="pet-cursor.js"\n  data-pet="${yo.pet}"\n  data-color="${yo.color}"\n  data-head="${yo.head}"\n  data-clothes="${yo.clothes}"${yo.friend ? `\n  data-friend="${yo.friend}"` : ''}\n  data-grow="yes"><\/script>`;
+}
+$('col').onclick = e => { const b = e.target.closest('[data-k]'); if (b) changes({ color: b.dataset.k }); }; $('hatGrid').onclick = e => { const b = e.target.closest('[data-k]'); if (b) changes({ head: b.dataset.k, clothes: yo.clothes === 'seasonal' && b.dataset.k !== 'seasonal' ? wearsToday().clothes || 'none' : yo.clothes }); }; $('clothesGrid').onclick = e => { const b = e.target.closest('[data-k]'); if (b) wearIt(b.dataset.k); }; $('tam').oninput = e => changes({ size: +e.target.value });
+
+/* ── growing: the wall with a mark for every growth spurt ── */
+const PRIZES = [...C.TRICKS.map(([k, d]) => ({ k, d, n: C.CLIPS[k].n, trick: 1 })), ...Object.keys(P).filter(k => P[k].days).map(k => ({ k, d: P[k].days, n: SHORT[k] || P[k].n }))].sort((a, b) => a.d - b.d), stageOf = d => C.STAGES.filter(e => e[0] <= d).pop()[1];
+let ageV = 0, showAct = null, tAct = 0, putDown = '', alreadyThere = 0; days = 1; $('prizes').innerHTML = PRIZES.map((p, i) => `<button data-i="${i}"><canvas></canvas><span></span></button>`).join('');
+const minis = PRIZES.map((p, i) => { const v = canvasEl($('prizes').children[i].firstChild, (x, w, h, t) => { const o = { pet: yo.pet, color: yo.color, head: 'none', clothes: p.trick ? 'none' : p.k }; if (!p.trick) return C.portrait(x, o, 0, 2, w, h - 2, 'body'); const K = C.CLIPS[p.k], e = p.d <= days && !calm ? (t + i) % (K.d + 1.6) : K.d * .5; en(x, w * .47, h * .86, { ...o, clip: e < K.d ? p.k : 'idle', t: e < K.d ? e : e - K.d, yaw: 1.05, S: 40, shadow: false }); }); v.each = p.trick ? 40 : 1e9; return v; });
+function showPrizes() { $('dayN').textContent = tr('Day {0}', days); $('stageN').textContent = stageOf(days); $('days').value = days; PRIZES.forEach((p, i) => { const b = $('prizes').children[i], si = p.d <= days; b.className = si ? '' : 'missing'; b.lastChild.textContent = si ? p.n : tr('Day {0}', p.d); b.setAttribute('aria-label', si ? p.n : tr('{0}, arrives on day {1}', p.n, p.d)); if (!p.trick) b.setAttribute('aria-pressed', si && putDown === p.k); minis[i].u = null; }); }
+const upToDay = d => { const a = PRIZES.filter(p => p.d <= days).length; days = d; if (putDown && P[putDown].days > days) putDown = ''; showPrizes(); const n = PRIZES.filter(p => p.d <= days); if (n.length > a) { const u = n[n.length - 1]; if (u.trick) { showAct = u.k; tAct = nowMs() + .5; } else { putDown = u.k; showPrizes(); } } };
+$('days').oninput = e => { alreadyThere = 1; upToDay(+e.target.value); }; $('prizes').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; alreadyThere = 1; const p = PRIZES[+b.dataset.i]; if (p.d > days) return upToDay(p.d); if (p.trick) { showAct = p.k; tAct = nowMs(); mc.play(p.k); } else { putDown = putDown === p.k ? '' : p.k; showPrizes(); } };
+let tCr = 0; canvasEl($('sizeOf'), (x, w, h, t) => {
+  const m = M[yo.pet], tall = yo.pet === 'alpaca' || yo.pet === 'unicorn' ? .82 : 1, S = Math.min(w * .345, h * .42) * tall, dt = Math.min(.05, t - tCr), ground = h * .88, X = w * .64, RX = w * .055, RW = Math.min(66, w * .13); tCr = t; if (!calm && !alreadyThere && t % 1 < dt * 1.02) upToDay(days >= 40 ? 1 : days + 1); const q = C.ageAtDay(days); ageV = calm || Math.abs(q - ageV) < .002 ? q : ageV + (q - ageV) * Math.min(1, dt * 5);
+  x.fillStyle = m.background; x.beginPath(); x.roundRect(0, 0, w, h, 30); x.fill(); x.save(); x.clip(); x.fillStyle = 'rgba(43,25,18,.13)'; x.fillRect(0, ground - S * .16, w, h);
+  const height = e => { const R = C.draw(pr, { pet: yo.pet, clip: 'idle', t: 0, yaw: 1.15, S: 1, age: e, shadow: false, effects: false }), k = C.babyOf(yo.pet, e).scaleOf || 1; return ((R.hc[2] + R.D.rb) * CP - R.hc[1] * SP) * k * S; };
+  x.fillStyle = 'rgba(43,25,18,.16)'; x.beginPath(); x.roundRect(RX + 5, h * .07 + 6, RW, ground - h * .07 - S * .1, 12); x.fill(); x.fillStyle = '#fff3dc'; x.beginPath(); x.roundRect(RX, h * .07, RW, ground - h * .07 - S * .1, 12); x.fill(); x.strokeStyle = '#2b1912'; x.lineCap = 'round'; for (let i = 0; i < 60; i++) { const y = ground - S * .16 - i * S * .08; if (y < h * .1) break; x.lineWidth = i % 5 ? 2 : 3; x.globalAlpha = i % 5 ? .35 : .8; x.beginPath(); x.moveTo(RX + RW - 4, y); x.lineTo(RX + RW - (i % 5 ? 15 : 26), y); x.stroke(); } x.globalAlpha = 1;
+  const fz = Math.max(15, Math.min(19, w * .035)); x.font = `800 ${fz}px "Baloo 2","Trebuchet MS",sans-serif`; x.textBaseline = 'middle'; let pointerDown = 1e9; for (const [d, n] of C.STAGES) if (d <= days) { const y = ground - height(C.ageAtDay(d)), yl = Math.min(y - 2, pointerDown - fz * 1.12); pointerDown = yl; /* the names shift so they don’t overlap */ x.strokeStyle = '#c43e29'; x.lineWidth = 3; x.beginPath(); x.moveTo(RX + 6, y + 1); x.quadraticCurveTo(RX + RW * .5, y - 3, RX + RW + 2, y); x.lineTo(RX + RW + 11, yl); x.stroke(); x.fillStyle = '#2b1912'; x.fillText(n, RX + RW + 16, yl); }
+  const replay = ground - height(ageV); x.setLineDash([3, 9]); x.strokeStyle = '#2b1912'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(Math.max(X - S * .9, RX + RW + 22 + fz * 3.4), replay); x.lineTo(X + S * .1, replay); x.stroke(); x.setLineDash([]);
+  if (showAct && t - tAct > C.CLIPS[showAct].d) showAct = null; const v = showAct && t > tAct; en(x, X, ground, { pet: yo.pet, color: yo.color, head: 'none', clothes: putDown || 'none', age: ageV, clip: v ? showAct : 'idle', t: v ? t - tAct : calm ? 0 : t, yaw: v ? 1.05 : 1.15, S }); x.restore();
+});
+
+/* ── the clothes for each season, with whatever falls from the sky ── */
+const SEASONS = [['spring', '#cfe6a8', tr('Flower crown'), '#a9c67c'], ['summer', '#8fd3ee', tr('Straw hat and sunglasses'), '#f6dfa6'], ['autumn', '#f6bd78', tr('Leaves and a scarf'), '#e09a52'], ['winter', '#c6ddf0', tr('Wool hat and a scarf'), '#ffffff'], ['christmas', '#a83a35', tr('December 10 to 26'), '#fff4e2']], todayIs = C.seasonal();
+$('seasons').innerHTML = SEASONS.map(([k, f, d, g]) => `<button data-k="${k}" style="--f:${f};--g:${g}"><canvas></canvas><b>${C.SEASONS_OF[k].n}</b><span>${d}</span>${k === todayIs ? `<i>${tr('Now')}</i>` : ''}</button>`).join(''); $('seasons').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { changes(b.dataset.k === todayIs ? { clothes: 'seasonal', head: 'seasonal' } : { clothes: b.dataset.k, head: 'seasonal' }); mc.play('happy', 1200); } };
+[...$('seasons').children].forEach((b, i) => { const [k, , , ground] = SEASONS[i], tinyLeaf = (x, a, y, s, g, c) => { x.save(); x.translate(a, y); x.rotate(g); x.fillStyle = c; x.beginPath(); x.moveTo(-s, 0); x.quadraticCurveTo(0, -s * .8, s, 0); x.quadraticCurveTo(0, s * .8, -s, 0); x.fill(); x.restore(); };
+  canvasEl(b.firstChild, (x, w, h, t) => { const S = Math.min(w * .33, h * .33) * (yo.pet === 'alpaca' || yo.pet === 'unicorn' ? .86 : 1), T1 = calm ? 3 : t; if (k === 'summer') { x.fillStyle = '#ffd766'; x.beginPath(); x.arc(w * .84, h * .2, h * .1, 0, T); x.fill(); } x.fillStyle = ground; x.beginPath(); x.ellipse(w * .5, h * 1.16, w * .95, h * .36, 0, 0, T); x.fill();
+    const falls = f => { if (k !== 'summer') for (let j = 0; j < 12; j++) { const r = ((j * 7919 + i * 331) % 97) / 97, u = (T1 * (.05 + r * .05) + r * 3.7 + j * .083) % 1, a = (((j * 61.8) % 100) / 100) * w + Math.sin(T1 * (.8 + r) + j) * 14, y = u * h * 1.05 - 8; if ((j % 3 === 0) !== f) continue; if (k === 'spring') tinyLeaf(x, a, y, 5 + r * 3, T1 * 1.4 + j, j % 2 ? '#fff6f2' : '#f79bb4'); else if (k === 'autumn') tinyLeaf(x, a, y, 8 + r * 5, Math.sin(T1 * 1.6 + j) * 1.2, ['#c4502a', '#8a3b1e', '#ffe08a'][j % 3]); else { x.fillStyle = '#ffffff'; x.globalAlpha = .92; x.beginPath(); x.arc(a, y, 2.4 + r * 3, 0, T); x.fill(); x.globalAlpha = 1; } } };
+    falls(false); en(x, w * .48, h * .88, mine({ clip: 'sit', t: calm ? .2 : t + i * .8, yaw: 1.12, S, head: 'seasonal', clothes: k, longer: peek(b, 1.12) })); falls(true); }).each = 24;
+});
+
+/* ── in pairs: they chase, greet and love each other ── */
+$('beat').innerHTML = `<button data-k="">${tr('Nobody')}</button>` + K.map(k => `<button data-k="${k}" aria-label="${M[k].name}" title="${M[k].name}"><canvas></canvas></button>`).join(''); for (const b of $('beat').children) if (b.dataset.k) canvasEl(b.firstChild, (x, w, h) => C.portrait(x, { pet: b.dataset.k, head: 'none' }, 0, 3, w, h - 3, 'head')).each = 1e9;
+$('beat').onclick = e => { const b = e.target.closest('[data-k]'); if (b) changes({ friend: b.dataset.k }); };
+canvasEl($('game'), (x, w, h, t) => {
+  const other = yo.friend || (yo.pet === 'cat' ? 'dog' : 'cat'), S = Math.min(h * .26, w * .19), cx = w * .5, cy = h * .63, rx = w * .29, ry = h * .16, Tc = 5.2, D = 11.4, u = calm ? 6.4 : t % D, r2 = (rx + ry / SP) / 2, vel = 4.86 * S / r2, a0 = Math.PI - vel * Tc; x.fillStyle = floorY; x.beginPath(); x.ellipse(cx, cy + S * .08, Math.min(w * .49, rx + S), Math.min(h * .35, ry + S * .7), 0, 0, T); x.fill();
+  const yaws = [[1.15, .34], [1.99, .66]], L = [[other, 0], [yo.pet, 1]].map(([m, i]) => { const alt = /alpaca|unicorn|kangaroo/.test(m) ? .84 : 1, phase0 = i ? 0 : -.95, base = { pet: m, ...(i ? { color: yo.color, head: yo.head, clothes: yo.clothes } : { head: yo.head === 'seasonal' ? 'seasonal' : null, clothes: yo.clothes === 'seasonal' ? 'seasonal' : 'none' }), S: S * alt }, fx = i ? cx + S * 1.05 : cx - S * 1.05, turn = i ? 2.2 : .94;
+    if (u < Tc) { const a = a0 + vel * u + phase0, dx = -Math.sin(a) * rx, dy = Math.cos(a) * ry / SP; return { ...base, x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, yaw: Math.atan2(dy, dx), clip: 'trot', t: u, so: 1 }; }
+    const finish = Tc - .001, a = Math.PI + phase0, x0 = cx + Math.cos(a) * rx, y0 = cy + Math.sin(a) * ry, v = u - Tc, arrive = Math.min(1, v / 1.1), e = arrive * arrive * (3 - 2 * arrive); if (arrive < 1) return { ...base, x: x0 + (fx - x0) * e, y: y0 + (cy - y0) * e, yaw: Math.atan2((cy - y0) / SP, fx - x0), clip: 'trot', t: u, so: 1 }; void finish;
+    const plan = i ? [['greet', 1.1], ['sit', 2.7], ['inLove', 4]] : [['sit', 1.1], ['greet', 1.6], ['kiss', 3.2], ['sit', 5.6]]; let j = plan.length - 1; while (j && v < plan[j][1]) j--; const [c, s] = plan[j], pre = plan[j - 1] || ['trot', 0], kk = Math.min(1, (v - s) / .26); return { ...base, x: fx, y: cy, yaw: turn, clip: c, t: v - s, de: kk < 1 ? { clip: pre[0], t: s - pre[1], k: kk } : null }; });
+  L.sort((p, q) => p.y - q.y); for (const { x: a, y: b, ...o } of L) en(x, a, b, o);
+});
+
+/* ── video ── */
+const script = () => ({ pet: yo.pet, color: yo.color, head: yo.head, clothes: yo.clothes, name: yo.name, friend: yo.friend }); let recording = 0, t0V = 0; $('name').value = yo.name; $('name').oninput = e => { yo.name = e.target.value.trim(); changes({}); };
+canvasEl($('take'), (x, w, h, t) => { if (recording) { x.drawImage(recording, 0, 0, w, h); return; } C.videoScene(x, w, calm ? 7 : (t - t0V) % 8.6, script()); }).each = 30;
+const can = C.canVideo(); if (!can) { $('records').hidden = true; $('takeN').textContent = tr('This browser can’t record video. Try an up-to-date Chrome, Edge or Safari.'); }
+$('records').onsubmit = async e => {
+  e.preventDefault(); if (recording) return; const B = $('recordsB'), di = q => $('takeN').textContent = q; B.disabled = true; di(tr('Recording, it takes eight seconds…'));
+  try { await (document.fonts && document.fonts.load('800 80px "Baloo 2"')); const v = await C.video({ ...script(), progress: (q, c) => { recording = c; B.textContent = tr('Recording {0}%', Math.round(q * 100)); } }), n = `${(yo.name || M[yo.pet].name).replace(/[^\p{L}\p{N} _-]/gu, '')} pet cursor.${v.extension}`; const a = document.createElement('a'); a.href = URL.createObjectURL(v); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); di(tr('Done, the video is yours.')); mc.play('celebrate'); }
+  catch (q) { di(tr('The video didn’t work out. Try again.')); } recording = 0; t0V = performance.now() / 1000; B.disabled = false; B.textContent = tr('Record video');
+};
+
+/* ── gaits: the ground moves at the exact speed of the feet ── */
+const STEPS = [['walk', tr('Walking')], ['trot', tr('Trotting')], ['run', tr('Running')]]; let step = 1, xs = 0, tP = 0, phase = 0; $('step').innerHTML = STEPS.map(([k, n], i) => `<button class="chip" data-i="${i}">${n}</button>`).join(''); const putStep = i => { step = i; [...$('step').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i)); }; putStep(1); $('step').onclick = e => { const b = e.target.closest('[data-i]'); if (b) putStep(+b.dataset.i); };
+canvasEl($('hint'), (x, w, h, t) => {
+  const k = STEPS[step][0], S = Math.min(h * .27, w * .24, 130), dt = Math.min(.05, t - tP); tP = t; if (!calm) { xs += C.floorY(k, yo.pet) * S * dt; phase += dt; } const y = h * .8, osc = floorY !== 'rgb(255, 227, 160)', col = osc ? ['#2b6a80', '#7a3a22', '#93492b', '#5c281d'] : ['#c4e9f5', '#ffc94d', '#ffdb82', '#ee9a3a'];
+  const hill = (v, per, height, base, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let a = 0; a <= w + 12; a += 12) x.lineTo(a, base - height * (Math.sin((a + xs * v) / per) * .6 + Math.sin((a + xs * v) / per * 2.3 + 1) * .4)); x.lineTo(w, h); x.fill(); };
+  hill(.12, 190, 26, y - S * .5, col[0]); x.fillStyle = col[1]; x.fillRect(0, y - S * .3, w, h); x.fillStyle = col[2]; x.fillRect(0, y - S * .3, w, 6);
+  for (let i = 0; i < 26; i++) { const L = w + 300, r = ((i * 7919) % 97) / 97, a = (((i * 211.7 + r * 60 - xs) % L) + L) % L - 150, b = y - S * .16 + r * (h - y + S * .1); x.fillStyle = col[3]; x.beginPath(); x.ellipse(a, b, 9 + r * 13, 2.4 + r * 2.4, 0, 0, T); x.fill(); if (i % 5 === 0) { x.strokeStyle = col[3]; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); for (const q of [-9, 0, 9]) { x.moveTo(a, b); x.lineTo(a + q, b - 17 + Math.abs(q)); } x.stroke(); } }
+  en(x, w * .5, y, mine({ clip: k, t: phase, yaw: .22, S }));
+});
+
+/* ── expressions: a different pet for each face ── */
+const FACES = C.EXPRESSIONS.map((k, i) => [k, ['capybara', 'penguin', 'tiger', 'sheep', 'unicorn', 'dragon', 'raccoon', 'hedgehog', 'koala', 'turtle', 'duck', 'dog'][i]]); $('faces').innerHTML = FACES.map(([k, m]) => `<button data-c="${k}"><canvas style="--f:${M[m].background}"></canvas>${C.CLIPS[k].n}</button>`).join('');
+[...$('faces').children].forEach((b, i) => { const [k, m] = FACES[i]; b.onclick = () => { mc.play(k, 3200); }; canvasEl(b.firstChild, (x, w, h, t) => { const S = w * .6, q = head(m, k, 1.1); en(x, w * .47 - q[0] * S, h * .6 - q[1] * S, { pet: m, clip: k, t: calm ? .4 : t + i * .37, yaw: 1.1, S, shadow: false }); }); });
+
+/* ── downloads ── */
+const ua = navigator.userAgent, so = /android|iphone|ipad/i.test(ua) ? '' : /mac/i.test(ua) ? 'mac' : /win/i.test(ua) ? 'windows' : /linux|cros/i.test(ua) ? 'linux' : '';
+const SO = [['mac', 'Mac', tr('macOS 11 or later. Apple silicon and Intel.'), 'fox', [tr('Unzip it and drag “Pet Cursor” to Applications.'), tr('Double-click it and press Done. Then go to System Settings → Privacy & Security and click Open Anyway.'), tr('Pick your pet. The little paw stays in the menu bar.')]], ['windows', 'Windows', tr('Windows 10 and 11, 64-bit or ARM.'), 'cat', [tr('Unzip the folder wherever you like.'), tr('Double-click “Pet Cursor”; there’s no installer. If Windows stops you, click More info → Run anyway.'), tr('Pick your pet. The little paw stays next to the clock.')]], ['linux', 'Linux', tr('GNOME 45 to 50, or any X11 desktop.'), 'raccoon', [tr('Unzip the folder and open a terminal in it.'), tr('Type {0} and press Enter. It doesn’t ask for a password.', '<b translate="no">bash install.sh</b>'), tr('On GNOME, log out and back in.')]]];
+$('so').innerHTML = SO.map(([k, n, r, m, p]) => `<article><canvas></canvas><h3>${n}${k === so ? `<em>${tr('Your system')}</em>` : ''}</h3><p>${r}</p>${DOWNLOADS[k] ? `<a class="b" href="${DOWNLOADS[k]}" download>${tr('Download for {0}', n)}</a><small>${[VERSION && tr('Version {0}', VERSION), WEIGHT[k]].filter(Boolean).join(', ')}</small>` : `<span class="b" aria-disabled="true">${tr('Available once the site is live')}</span>`}<ol>${p.map(q => `<li>${q}</li>`).join('')}</ol></article>`).join('');
+[...$('so').children].forEach((a, i) => canvasEl(a.firstChild, (x, w, h, t) => en(x, w * .47, h - 15, { pet: SO[i][3], clip: ['happy', 'sit', 'proud'][i], t: calm ? .3 : t, yaw: 1.1, S: 70, shadow: false })));
+{ const n = so && SO.find(q => q[0] === so); if (n) $('goesDown').textContent = tr('Download for {0}', n[1]); } if (DOWNLOADS.mac || DOWNLOADS.windows || DOWNLOADS.linux) $('getJs').hidden = false;
+$('copyOf').onclick = async () => { let b = true; try { await navigator.clipboard.writeText($('line').textContent); } catch (e) { b = false; const r = document.createRange(); r.selectNodeContents($('line')); getSelection().removeAllRanges(); getSelection().addRange(r); } $('copyOf').textContent = b ? tr('Copied') : tr('Selected'); if (b) mc.event('copy'); setTimeout(() => $('copyOf').textContent = tr('Copy'), 1800); };
+
+$('stuck').onclick = () => $('wontOpen').parentNode.open = true;
+$('play').hidden = !PLAY; if (REPO) { $('snippet').href = REPO; $('snippet').hidden = false; }
+
+/* ── privacy ── */
+const pu = (l, d) => l.map(q => `<li><svg viewBox="0 0 22 22" fill="none" stroke="${d ? '#4c9a3f' : '#cf4630'}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d ? 'M4 12l5 5L18 6' : 'M5 5l12 12M17 5L5 17'}"/></svg>${q}</li>`).join('');
+$('yes').innerHTML = pu([tr('How many keys you press, whether you delete, and a few shortcuts such as save or paste.'), tr('That a file came or went in Desktop, Documents, Downloads or the trash. It looks at the name.'), tr('That you copied something, opened an app, plugged in the charger or put music on.'), tr('If you choose the chameleon, the color of three tiny points on the screen around it. On Mac it uses the open app’s icon instead.')], 1); $('no').innerHTML = pu([tr('It doesn’t read or save what you type.'), tr('It doesn’t open your files or look at what you copy.'), tr('It doesn’t connect to the internet or send data to anyone.')], 0);
+
+canvasEl($('doubt'), (x, w, h, t) => en(x, w * .42, h * .84, mine({ clip: 'thoughtful', t: calm ? .5 : t, yaw: .9, S: Math.min(w * .36, 128) })));
+
+/* ── footer: parade ── */
+canvasEl($('parade'), (x, w, h, t) => { const S = 36, n = Math.max(4, Math.min(K.length, Math.floor(w / 104))), L = Math.max(w + 170, n * 108), d = calm ? 40 : t * 52; for (let i = 0; i < n; i++) en(x, (d + i * L / n) % L - 85, h - 14, { pet: K[(i * 11 + 20) % K.length], clip: 'walk', t: d / (C.floorY('walk', K[(i * 11 + 20) % K.length]) * S) + i * .13, yaw: .16, S }); }).each = 30;
+
+/* ── back to the arrow ── */
+if (thin) { const b = $('arrow'); let petOn = true; b.hidden = false; b.onclick = () => { petOn = !petOn; b.textContent = petOn ? tr('Use my arrow') : tr('Bring back my pet'); if (petOn) { mc = C({ pet: yo.pet, color: yo.color, head: yo.head, size: sizeOf, touchToo: true }); } else { mc.destroy(); mc = new Proxy({}, { get: (_, k) => k === 'state' ? null : () => { } }); } }; }
+mark(); requestAnimationFrame(clock);
+}
+</script>
+</body>
+</html>

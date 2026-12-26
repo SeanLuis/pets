@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pet Cursor</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}</style>
+<script src="pet-cursor.js"></script></head><body>
+<script>
+// Draws the pet over the desktop. The app tells it where the mouse is and what it's doing.
+const send = (t, o) => { try { webkit.messageHandlers.app.postMessage({ t, ...o }); } catch (e) { } };
+const M = PetCursor.PETS;
+const G = { ...(window.SETTINGS || {}) }; if (typeof G.clothes !== 'string') delete G.head; // seasonal clothes arrived in version 7
+const aj = { pet: 'capybara', color: 'chestnut', head: 'seasonal', clothes: 'seasonal', growUp: true, friend: '', growth: {}, size: 88, speed: 1, sound: false, volume: .7, rest: true, footprints: false, hideArrow: true, keystrokes: true, actions: true, breaks: false, name: '', ...G };
+if (!M[aj.pet]) aj.pet = 'capybara';
+if (!M[aj.friend] || aj.friend === aj.pet) aj.friend = '';
+// growing up: the journal keeps the day each pet arrived and how many different days it has been around
+const C = PetCursor, today = () => window.TODAY ? new Date(window.TODAY) : new Date(); let young, youngF, shownAge = null, day = '';
+function logDay() { young = C.growth(aj.growth, aj.pet, today()); aj.growth = young.journal; youngF = aj.friend ? C.growth(aj.growth, aj.friend, today()) : null; if (youngF) aj.growth = youngF.journal; shownAge = null; }
+logDay(); const premiere = young.brandNew && young.days > 1; if (premiere) shownAge = young.before; // first time today: it shows up as it was yesterday and grows right then
+const title = () => (aj.name || M[aj.pet].name) + (aj.growUp ? `: ${young.stageName.toLowerCase()}, day ${young.days}` : '');
+const save = () => send('save', { json: JSON.stringify({ ...aj, day }), v: aj.hideArrow, title: title() });
+function celebrates() {
+  const c = young, q = c.gained, t = q.find(p => p.trick); shownAge = null; if (aj.growUp && c.age > c.before) mc.growUp(c.age); mc.update(engine(aj));
+  day = `Day ${c.days} together.` + (c.birthday ? ' Today is its birthday!' : c.leveledUp ? ` It's now a ${c.stageName.toLowerCase()}.` : '') + (q.length ? ' ' + q.map(p => (p.trick ? 'Learned: ' : 'Earned: ') + p.n.toLowerCase()).join('. ') + '.' : ''); save(); if (t) setTimeout(() => mc.play(t.trick), 3600);
+}
+let tDay = today().getDate(); setInterval(() => { const d = today().getDate(); if (d === tDay) return; tDay = d; logDay(); if (young.brandNew) { shownAge = young.before; celebrates(); } }, 30000); setTimeout(() => premiere ? celebrates() : save(), 2600);
+// the chameleon picks up the color of the frontmost app (from its icon): reading the screen would need a macOS permission nobody has to grant
+let tone = null; const engine = o => ({ colorAt: l => tone ? l.map(() => ({ c: tone, d: null })) : null, clothes: o.clothes, age: o.growUp ? shownAge ?? young.age : null, tricks: young.tricks, birthday: young.birthday, friend: youngF ? { pet: o.friend, color: null, age: o.growUp ? youngF.age : null, tricks: youngF.tricks, birthday: youngF.birthday, head: o.head === 'seasonal' ? 'seasonal' : null, clothes: o.clothes === 'seasonal' ? 'seasonal' : 'none' } : '', pet: o.pet, color: o.color, head: o.head, size: o.size, speed: o.speed, sound: o.sound, volume: o.volume, rest: o.rest, breaks: o.breaks ? 50 : 0, footprints: o.footprints, clickDot: o.hideArrow });
+const ult = {}, mc = PetCursor({ ...engine(aj), external: true }), en = mc.feed;
+let sounds = false;
+window.app = {
+  move: en.move, pointerDown: en.pointerDown, pointerUp: en.pointerUp, wheel: en.wheel, mode: en.mode, scroll: en.scroll,
+  volume() { if (aj.actions) en.volume(); }, tone(c) { tone = c; },
+  // what happens on the computer: how many keys (never which ones) and what got copied, deleted, created, downloaded…
+  keystrokes(n, b) { if (!aj.keystrokes) return; if (b) en.event('erases', { n: b }); if (n) en.event('keypress', { n }); },
+  event(q) { if (!aj.actions) return; const t = performance.now(), p = { open: 9000, close: 9000, copy: 2400 }[q] || 0; if (p && t - (ult[q] ?? -1e9) < p) return; ult[q] = t; en.event(q); },
+  music(v) { sounds = !!v; en.event('music', sounds && aj.actions && !aj.sound); }, // with the pet's own sounds on there's no telling whether music is playing
+  play: c => mc.play(c === 'trick' && !young.tricks.length ? 'happy' : c),
+  update(n) {
+    if (n.pet && M[n.pet] && n.pet !== aj.pet) { if (!('color' in n)) n.color = Object.keys(M[n.pet].colors)[0]; setTimeout(() => mc.play('jump'), 60); }
+    delete n.growth; Object.assign(aj, n); if (aj.friend === aj.pet) aj.friend = ''; if ('pet' in n || 'friend' in n) { logDay(); day = ''; } shownAge = null; mc.update(engine(aj)); app.music(sounds); save();
+  }
+};
+send('list', { v: aj.hideArrow, title: title() });
+</script></body></html>

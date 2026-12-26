@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pet Cursor</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff8ea;--paper2:#f4e6c9;--ink:#2b1912;--sub:#6a4a35;--ruleLine:#d0c3b2;--nar:#f68a1e;--background:#c9d75f}
+@media(prefers-color-scheme:dark){:root{--paper:#2b1e16;--paper2:#423023;--ink:#fff1da;--sub:#d9bfa0;--ruleLine:#5d4a3c}}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--paper);color:var(--ink);font:500 14px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr)/350px minmax(0,1fr);overflow:hidden;user-select:none;-webkit-user-select:none;cursor:default}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0}:focus-visible{outline:3px solid var(--nar);outline-offset:2px;border-radius:12px}
+#home{background:var(--background);color:#2b1912;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:44px 24px 24px;height:100vh;transition:background .3s}
+#frameBox{position:relative;overflow:hidden}#home canvas{position:absolute;inset:0;width:100%;height:100%;display:block}/* taken out of the frame's flow: if it counted towards the height, Safari would grow it forever */
+#home input{width:100%;border:0;border-radius:18px;background:#fff8ea;color:#2b1912;font-weight:800;font-size:24px;text-align:center;padding:10px 12px}#home input::placeholder{color:#a98f78;font-weight:700}
+#home p{margin:12px 0 14px;text-align:center;font-size:15px;font-weight:600;min-height:42px;text-wrap:balance}
+#play{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#home #play button{min-height:38px;border-radius:19px;background:#fff8ea;color:#2b1912;font-size:14px}
+#home button{width:100%;min-height:44px;border-radius:22px;background:#2b1912;color:#fff8ea;font-weight:700;font-size:15px}
+#entire{overflow-y:auto;height:100vh;padding:34px 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px}
+#tabId{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tabId button{min-height:38px;border-radius:19px;background:var(--paper2);font-weight:700;font-size:15px}#tabId button[aria-selected=true]{background:var(--nar);color:#2b1912}
+.leaf{display:grid;gap:14px;align-content:start}.leaf[hidden]{display:none}h2{font-size:17px;font-weight:800;margin:0 0 9px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}h2 small{font-size:13px;font-weight:600;color:var(--sub)}
+.cardGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.cardGrid button{background:var(--paper2);border-radius:16px;padding:4px 2px 7px;font-weight:600;font-size:12.5px;line-height:1.15;display:grid;justify-items:center;align-content:start;white-space:nowrap}.cardGrid canvas{width:78px;height:62px;display:block;margin-bottom:3px}.cardGrid button[aria-pressed=true]{background:var(--nar);color:#2b1912}.cardGrid button[disabled]{color:var(--sub)}.cardGrid button[disabled] canvas{opacity:.34}
+#hatGrid,#clothesGrid{grid-template-columns:repeat(8,1fr);gap:6px}#hatGrid button,#clothesGrid button{font-size:11.5px;border-radius:14px}#hatGrid canvas,#clothesGrid canvas{width:58px;height:58px}#moreOpts{grid-template-columns:repeat(8,1fr);gap:6px}#moreOpts button{font-size:11.5px;border-radius:14px;padding:3px 1px 5px}#moreOpts canvas{width:58px;height:44px;margin-bottom:1px}#frd{grid-template-columns:repeat(11,1fr);gap:5px}#frd button{padding:1px;font-size:11.5px;min-height:39px;align-content:center;border-radius:12px}#frd canvas{width:42px;height:36px;margin:0}#trickGrid{grid-template-columns:repeat(5,1fr);gap:8px}#trickGrid canvas{width:92px;height:88px}#trickGrid button{font-size:12px}
+.line{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}.line h2{margin:0}
+#col{display:flex;gap:9px}#col button{width:36px;height:36px;border-radius:50%;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--ruleLine)}#col button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#stages{background:var(--background);border-radius:20px;overflow:hidden}#stages canvas{width:100%;height:200px;display:block}#counts b{display:block;font-size:20px;font-weight:800;line-height:1.3}#counts{color:var(--sub);font-weight:600}#counts b{color:var(--ink)}
+.row{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:10px;min-height:34px;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;width:100%;height:28px;margin:0}input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:var(--ruleLine)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7.5px;border-radius:50%;background:var(--nar);border:3px solid #fff8ea;box-shadow:0 0 0 2px #2b1912}
+.si{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:56px;border-top:1.5px solid var(--paper2);font-weight:600;font-size:15.5px}.si.alone{border:0;min-height:0;font-size:17px;font-weight:800}.si small{display:block;color:var(--sub);font-weight:600;font-size:13px}
+.si input{-webkit-appearance:none;appearance:none;flex:none;width:46px;height:27px;border-radius:14px;background:var(--ruleLine);position:relative;margin:0;transition:background .15s}.si input::before{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff8ea;left:3px;top:3px;transition:left .15s}.si input:checked{background:var(--nar)}.si input:checked::before{left:22px}
+#foot{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--sub);font-size:13px}#foot button{background:var(--paper2);color:var(--ink);border-radius:17px;min-height:34px;padding:0 16px;font-weight:700}
+</style><script src="pet-cursor.js"></script></head><body>
+<section id="home"><div id="frameBox"><canvas id="stage"></canvas></div><div><input id="name" maxlength="18" placeholder="Give it a name" aria-label="Your pet's name" autocomplete="off" spellcheck="false"><p id="motto"></p><button id="quirk"></button><div id="play"><button data-k="ball">Ball</button><button data-k="eat">Treat</button><button data-k="cuddles">Cuddles</button></div></div></section>
+<main id="entire">
+  <div id="tabId" role="tablist"><button role="tab" data-k="pet">Pet</button><button role="tab" data-k="clothes">Clothes</button><button role="tab" data-k="growUp">Grow</button><button role="tab" data-k="settings">Settings</button></div>
+  <div>
+  <div class="leaf" id="h-pet"><section><h2>Who will be your mouse?</h2><div id="moreOpts" class="cardGrid"></div></section>
+    <section class="line"><h2>Color</h2><div id="col"></div></section>
+    <section><h2>Company <small>Another pet that follows it and plays with it</small></h2><div id="frd" class="cardGrid"></div></section></div>
+  <div class="leaf" id="h-clothes" hidden><label class="si alone"><span>Seasonal clothes<small id="season"></small></span><input type="checkbox" role="switch" id="auto"></label>
+    <section><h2>On its head</h2><div id="hatGrid" class="cardGrid"></div></section>
+    <section><h2>Everything else <small>Faded ones are earned as the days go by</small></h2><div id="clothesGrid" class="cardGrid"></div></section></div>
+  <div class="leaf" id="h-growUp" hidden><label class="si alone"><span>Grow up with me<small>It arrives as a baby and grows every day you use it. Skip a day and it waits.</small></span><input type="checkbox" role="switch" id="s-growUp"></label>
+    <div id="stages"><canvas></canvas></div><div id="counts"></div>
+    <section><h2>Its tricks <small>Click one to see it. It also does the ones it knows by itself when it feels calm.</small></h2><div id="trickGrid" class="cardGrid"></div></section></div>
+  <div class="leaf" id="h-settings" hidden><section><label class="row">Size<input type="range" id="size" min="52" max="160"></label><label class="row">Speed<input type="range" id="speed" min="40" max="200"></label></section><section id="switches"></section></div>
+  </div>
+  <div id="foot"><span>⌃⌥⌘M hides it or brings it back.</span><button id="restBreak">Send it to rest</button></div>
+</main>
+<script>
+const send = (t, o) => { try { webkit.messageHandlers.app.postMessage({ t, ...o }); } catch (e) { } }, $ = i => document.getElementById(i), C = PetCursor, M = C.PETS;
+let aj = { pet: 'capybara', color: 'chestnut', head: 'seasonal', clothes: 'seasonal', growUp: true, friend: '', growth: {}, day: '', size: 88, speed: 1, sound: false, rest: true, footprints: false, hideArrow: true, keystrokes: true, actions: true, breaks: false, name: '', ...(window.SETTINGS || {}) };
+const canvasEl = (c, w, h) => { const d = devicePixelRatio || 1; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); return x; };
+const update = o => { aj.day = ''; Object.assign(aj, o); send('update', { json: JSON.stringify(o) }); paintAll(); };
+const SI = [['hideArrow', 'Hide the arrow', 'Only your pet stays, plus a small dot on the exact spot'], ['actions', 'React to what I do', 'Delete, copy, download, plug in, turn up the volume'], ['keystrokes', 'Type with me', 'It only counts how many keys you press, never which ones'], ['breaks', 'Remind me to take breaks', 'Every 50 minutes it brings you a coffee'], ['rest', 'Sleep when the mouse is still', 'It also plays by itself while it waits'], ['sound', 'Sounds', 'Soft meows, little footsteps and chimes'], ['footprints', 'Paw prints on click', '']];
+if (window.START_AT_LOGIN !== -1) SI.push(['startAtLogin', 'Open at login', '']);
+$('switches').innerHTML = SI.map(([k, t, s]) => `<label class="si"><span>${t}${s ? `<small>${s}</small>` : ''}</span><input type="checkbox" role="switch" id="s-${k}"></label>`).join('');
+for (const [k] of SI) $('s-' + k).onchange = e => k === 'startAtLogin' ? send('startAtLogin', { v: e.target.checked }) : update({ [k]: e.target.checked });
+if ($('s-startAtLogin')) $('s-startAtLogin').checked = window.START_AT_LOGIN === 1; window.startAtLogin = v => { if ($('s-startAtLogin')) $('s-startAtLogin').checked = v === 1; };
+window.receive = n => { aj = { ...aj, ...n }; paintAll(); }; window.paused = v => $('restBreak').textContent = v ? 'Bring it back' : 'Send it to rest';
+const P = C.GARMENTS, SHORT = C.SHORTS, PHRASE = { flowers: 'a flower crown', strawHat: 'a straw hat', sunglasses: 'sunglasses', leaves: 'autumn leaves', scarf: 'a scarf', wool: 'a wool hat', christmas: 'a Santa hat' };
+const today = () => window.TODAY ? new Date(window.TODAY) : new Date(), young = () => C.growth(aj.growth, aj.pet, today()), outfit = () => C.dress({ pet: aj.pet, head: aj.head, clothes: aj.clothes, date: today(), birthday: young().birthday });
+const btn = (k, n) => `<button data-k="${k}"><canvas></canvas><span>${n}</span></button>`, chooses = (id, f) => $(id).onclick = e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) f(b.dataset.k); };
+$('moreOpts').innerHTML = Object.keys(M).map(k => btn(k, k === 'dog' ? 'Caramel' : M[k].short || M[k].name)).join(''); $('frd').innerHTML = '<button data-k="">Nobody</button>' + Object.keys(M).map(k => `<button data-k="${k}" aria-label="${M[k].name}" title="${M[k].name}"><canvas></canvas></button>`).join('');
+$('hatGrid').innerHTML = ['none', ...Object.keys(P).filter(k => P[k].where === 'head')].map(k => btn(k, k === 'none' ? 'None' : SHORT[k] || P[k].n)).join(''); $('clothesGrid').innerHTML = ['none', ...Object.keys(P).filter(k => P[k].where !== 'head')].map(k => btn(k, '')).join(''); $('trickGrid').innerHTML = C.TRICKS.map(([k]) => btn(k, '')).join('');
+let tabId = 'pet'; const see = k => { tabId = k; for (const b of $('tabId').children) b.setAttribute('aria-selected', b.dataset.k === k); for (const h of document.querySelectorAll('.leaf')) h.hidden = h.id !== 'h-' + k; paintAll(); };
+chooses('tabId', see); chooses('moreOpts', k => { acting('jump'); update({ pet: k, color: Object.keys(M[k].colors)[0], ...(aj.friend === k && { friend: '' }) }); }); chooses('col', k => update({ color: k })); chooses('frd', k => update({ friend: k }));
+chooses('hatGrid', k => { update({ head: k, clothes: outfit().clothes || 'none' }); acting('happy'); });
+chooses('clothesGrid', k => { const p = outfit(); update({ head: p.head, clothes: C.putOn(p.clothes, k) }); acting('happy'); }); // one garment per spot
+$('auto').onchange = e => { const p = outfit(); if (e.target.checked) { update({ head: 'seasonal', clothes: 'seasonal' }); acting('happy'); } else update({ head: p.head, clothes: p.clothes || 'none' }); };
+$('s-growUp').onchange = e => update({ growUp: e.target.checked }); chooses('trickGrid', k => { acting(k); send('play', { json: JSON.stringify(k) }); });
+$('size').oninput = e => update({ size: +e.target.value }); $('speed').oninput = e => update({ speed: e.target.value / 100 }); $('name').oninput = e => update({ name: e.target.value });
+$('quirk').onclick = () => { acting(M[aj.pet].quirk); }; chooses('play', k => { acting(k === 'ball' ? 'jump' : k); send('play', { json: JSON.stringify(k) }); }); $('restBreak').onclick = () => send('restBreak');
+let clip = 'idle', t0 = 0; const acting = c => { clip = c; t0 = performance.now(); };
+function paintAll() {
+  const m = M[aj.pet]; document.documentElement.style.setProperty('--background', m.background); if (document.activeElement !== $('name')) $('name').value = aj.name || ''; const c = young(); $('motto').textContent = aj.day || (aj.growUp ? `${c.stageName}, day ${c.days} together` : m.motto); $('quirk').textContent = 'Quirk: ' + C.CLIPS[m.quirk].n.toLowerCase();
+  $('col').innerHTML = Object.entries(m.colors).map(([k, c]) => `<button data-k="${k}" title="${c.n}" aria-label="${c.n}" aria-pressed="${k === aj.color}" style="--c:${c.m1 ? `linear-gradient(135deg,${c.m1} 34%,${c.c} 34% 66%,${c.m2} 66%)` : c.f && c.e ? `linear-gradient(135deg,${c.c} 50%,${c.t} 50%)` : c.p && m.mask === 'eyePatches' ? c.p : c.c}"></button>`).join('');
+  const yo = o => ({ pet: aj.pet, color: aj.color, head: 'none', clothes: 'none', ...o }), photo = (b, w, h, o, de) => C.portrait(canvasEl(b.querySelector('canvas'), w, h), o, 0, 1, w, h - 1, de), p = outfit();
+  if (tabId === 'pet') {
+    for (const b of $('moreOpts').children) { const k = b.dataset.k, si = k === aj.pet; b.setAttribute('aria-pressed', si); photo(b, 58, 44, { pet: k, color: si ? aj.color : null, head: 'none' }, 'head'); }
+    for (const b of $('frd').children) { const k = b.dataset.k; b.hidden = k === aj.pet; b.style.display = b.hidden ? 'none' : ''; b.setAttribute('aria-pressed', k === aj.friend); if (k) photo(b, 42, 36, { pet: k, head: 'none' }, 'head'); }
+  } else if (tabId === 'clothes') {
+    const e = C.SEASONS_OF[C.seasonal(today())], l = [e.head, e.clothes].filter(Boolean).map(q => PHRASE[q] || q); $('season').textContent = `It dresses for the season. Now: ${e.n}, with ${l.join(' and ')}.`; $('auto').checked = aj.clothes === 'seasonal' && aj.head === 'seasonal';
+    for (const b of $('hatGrid').children) { const k = b.dataset.k; b.setAttribute('aria-pressed', p.head === k); photo(b, 58, 58, yo({ head: k }), 'head'); }
+    for (const b of $('clothesGrid').children) { const k = b.dataset.k, d = P[k], missing = d && d.days && !c.clothes.includes(k); b.disabled = !!missing; b.lastChild.textContent = missing ? `Day ${d.days}` : d ? SHORT[k] || d.n : 'None'; b.setAttribute('aria-pressed', d ? p.clothes.split(' ').includes(k) : !p.clothes); photo(b, 58, 58, yo({ clothes: k }), !d || d.where === 'face' ? 'head' : 'body'); }
+  } else if (tabId === 'growUp') {
+    $('s-growUp').checked = aj.growUp; const q = $('stages').firstChild, w = q.clientWidth, x = canvasEl(q, w, 200), et = C.STAGES, cx = i => w * (i + .5) / 4, D = c.days, tall = aj.pet === 'alpaca' || aj.pet === 'unicorn'; let av = 0; for (let i = 0; i < 4; i++) if (D >= et[i][0]) av = i + (i < 3 ? Math.min(1, (D - et[i][0]) / (et[i + 1][0] - et[i][0])) : 0);
+    et.forEach(([d], i) => { x.save(); x.translate(cx(i) - 4, 134); C.draw(x, yo({ clip: 'sit', t: .2, yaw: 1.05, S: tall ? 60 : 70, age: C.ageAtDay(d) })); x.restore(); if (D < d) { x.globalAlpha = .58; x.fillStyle = m.background; x.fillRect(cx(i) - w / 8, 0, w / 4, 146); x.globalAlpha = 1; } });
+    const ruleLine = (a, b, f) => { x.fillStyle = f; x.beginPath(); x.roundRect(a, 157, b - a, 6, 3); x.fill(); }; ruleLine(cx(0), cx(3), 'rgba(43,25,18,.22)'); ruleLine(cx(0), Math.max(cx(0) + 6, cx(0) + (cx(3) - cx(0)) * av / 3), '#2b1912'); x.textAlign = 'center'; x.font = '700 14px ui-rounded, "SF Pro Rounded", system-ui, sans-serif'; et.forEach(([d, n], i) => { x.fillStyle = '#2b1912'; x.beginPath(); x.arc(cx(i), 160, 9, 0, 7); x.fill(); x.fillStyle = D >= d ? '#f68a1e' : '#fff8ea'; x.beginPath(); x.arc(cx(i), 160, 6, 0, 7); x.fill(); x.fillStyle = '#2b1912'; x.fillText(n, cx(i), 188); });
+    const r = c.next; $('counts').innerHTML = `<b>Day ${D} together</b>${r ? `${r.days - D === 1 ? 'Tomorrow' : 'In ' + (r.days - D) + ' days'} ${r.trick ? 'it learns' : 'it earns'}: ${r.n.toLowerCase()}` : 'It has learned every trick and earned all its clothes'}`;
+    for (const b of $('trickGrid').children) { const k = b.dataset.k, d = C.TRICKS.find(q => q[0] === k)[1], knows = c.tricks.includes(k); b.disabled = !knows; b.lastChild.textContent = knows ? C.CLIPS[k].n : `Day ${d}`; const x = canvasEl(b.firstChild, 92, 88); x.translate(43, k === 'backflip' ? 84 : 78); C.draw(x, yo({ clip: k, t: C.CLIPS[k].d * ({ paw: .5, spin: .4, kiss: .45, balance: .5, backflip: .42 }[k] || .5), yaw: 1.05, S: tall ? 32 : k === 'backflip' ? 30 : 38, shadow: false })); }
+  }
+  $('size').value = aj.size; $('speed').value = aj.speed * 100; for (const [k] of SI) if (k !== 'startAtLogin') $('s-' + k).checked = !!aj[k];
+}
+(function loop(t) {
+  requestAnimationFrame(loop); const c = $('stage'), w = c.clientWidth, h = c.clientHeight; if (!w) return; const x = canvasEl(c, w, h), k = C.CLIPS[clip]; let s = (t - t0) / 1000; if (!k.loop && s > k.d) { clip = 'idle'; t0 = t; s = 0; }
+  const cr = young(); x.translate(w / 2, h * .76); C.draw(x, { pet: aj.pet, color: aj.color, head: aj.head, clothes: aj.clothes, date: today(), birthday: cr.birthday, age: aj.growUp ? cr.age : null, clip, t: s, yaw: 1.2 + (clip === 'idle' ? .25 * Math.sin(t / 2600) : .7), S: Math.min(w / 2.6, h / 2.9) * (aj.pet === 'alpaca' || aj.pet === 'unicorn' ? .9 : 1) });
+})(performance.now());
+see('pet'); if (!aj.name) setTimeout(() => $('name').focus({ preventScroll: true }), 300);
+</script></body></html>

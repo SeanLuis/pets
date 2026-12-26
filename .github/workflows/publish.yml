@@ -1,0 +1,85 @@
+name: Publish
+
+# On every push to main: builds the apps from source, creates the release if VERSION is new, then publishes the site.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y zip libglib2.0-bin libx11-dev libxext-dev libxfixes-dev libxi-dev libxrandr-dev python3-pip
+      - name: Build the Mac, Windows and Linux apps
+        run: bash build.sh
+      - name: Build the site
+        run: python3 build-site.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: downloads
+          path: downloads/
+          if-no-files-found: error
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: downloads
+          path: downloads
+      - name: Create the release if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(tr -d '[:space:]' < VERSION)"
+          if gh release view "$V" >/dev/null 2>&1; then
+            echo "$V already exists"
+          else
+            gh release create "$V" downloads/*.zip downloads/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Pet Cursor ${V#v}" --notes-file CHANGELOG.md --latest
+          fi
+
+  site:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: downloads
+          path: downloads
+      - id: config
+        uses: actions/configure-pages@v6
+      - name: Build the site
+        env:
+          REPO: ${{ github.repository }}
+          BASE: ${{ steps.config.outputs.base_url }}
+        run: python3 build-site.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Pet Cursor</string>
+  <key>CFBundleDisplayName</key><string>Pet Cursor</string>
+  <key>CFBundleIdentifier</key><string>app.petcursor.mac</string>
+  <key>CFBundleExecutable</key><string>PetCursor</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>8.1</string>
+  <key>CFBundleVersion</key><string>12</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.entertainment</string>
+  <key>LSUIElement</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSDesktopFolderUsageDescription</key><string>So your pet can react when you create, download or delete a file. It only looks at file names, never at what's inside.</string>
+  <key>NSDocumentsFolderUsageDescription</key><string>So your pet can react when you create, download or delete a file. It only looks at file names, never at what's inside.</string>
+  <key>NSDownloadsFolderUsageDescription</key><string>So your pet can react when you create, download or delete a file. It only looks at file names, never at what's inside.</string>
+</dict></plist>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.pet-cursor" path="/org/gnome/shell/extensions/pet-cursor/">
+    <key name="settings" type="s"><default>'{}'</default><summary>Settings</summary><description>Your pet and its options, as JSON</description></key>
+    <key name="toggle-rest" type="as"><default><![CDATA[['<Control><Alt>m']]]></default><summary>Rest shortcut</summary><description>Sends your pet to rest or brings it back</description></key>
+  </schema>
+</schemalist>
