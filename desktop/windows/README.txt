@@ -44,8 +44,8 @@ Turn it off in the settings: "React to what I do" and "Type with me".
 Privacy
 It knows that you are typing, not what you type. It looks at the names of your files,
 never at what's inside, and only in Desktop, Documents, Downloads and the trash.
-It knows that you copied something, not what. It stores none of that and doesn't
-connect to the internet.
+It knows that you copied something, not what, and that the microphone is in use, but it
+never listens. It stores none of that and doesn't connect to the internet.
 
 Uninstall
 Turn off "Open at startup", quit it and delete the folder.

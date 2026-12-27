@@ -11,14 +11,14 @@ typedef uint32_t UInt32; typedef int32_t OSStatus; typedef uint32_t OSType; type
 @class NSURL, NSString, NSArray, NSDictionary, NSMenu, NSImage, NSNotification, NSError, NSApplication, WKUserContentController, WKScriptMessage, WKWebView, NSEvent;
 @interface NSString : NSObject
 + (instancetype)stringWithFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
-- (BOOL)isEqualToString:(NSString *)s; - (NSString *)stringByDeletingLastPathComponent; - (NSString *)lastPathComponent; - (const char *)UTF8String;
+- (BOOL)isEqualToString:(NSString *)s; - (BOOL)hasSuffix:(NSString *)s; - (NSString *)stringByDeletingLastPathComponent; - (NSString *)lastPathComponent; - (const char *)UTF8String;
 @end
 NSString *NSHomeDirectory(void);
 @interface NSSimpleCString : NSString { char *bytes; int numBytes; } @end
 @interface NSConstantString : NSSimpleCString @end
 @interface NSNumber : NSObject
 + (NSNumber *)numberWithBool:(BOOL)b;
-- (BOOL)boolValue; - (int)intValue;
+- (BOOL)boolValue; - (int)intValue; - (double)doubleValue;
 @end
 @interface NSArray : NSObject
 + (instancetype)arrayWithObjects:(id)o, ... __attribute__((sentinel(0, 1)));
@@ -31,13 +31,13 @@ NSString *NSHomeDirectory(void);
 - (NSURL *)URLByDeletingLastPathComponent;
 @end
 @interface NSBundle : NSObject
-+ (NSBundle *)mainBundle; - (NSURL *)URLForResource:(NSString *)n withExtension:(NSString *)e;
++ (NSBundle *)mainBundle; + (NSBundle *)bundleWithURL:(NSURL *)u; - (NSDictionary *)infoDictionary; - (NSURL *)URLForResource:(NSString *)n withExtension:(NSString *)e;
 @end
 @interface NSUserDefaults : NSObject
 + (NSUserDefaults *)standardUserDefaults; - (NSString *)stringForKey:(NSString *)k; - (void)setObject:(id)o forKey:(NSString *)k;
 @end
 @interface NSProcessInfo : NSObject
-+ (NSProcessInfo *)processInfo; - (id)beginActivityWithOptions:(uint64_t)o reason:(NSString *)r;
++ (NSProcessInfo *)processInfo; - (int)processIdentifier; - (id)beginActivityWithOptions:(uint64_t)o reason:(NSString *)r;
 @end
 @interface NSTimer : NSObject
 + (NSTimer *)timerWithTimeInterval:(NSTimeInterval)t target:(id)o selector:(SEL)s userInfo:(id)u repeats:(BOOL)r;
@@ -71,7 +71,7 @@ Class NSClassFromString(NSString *n);
 - (void)addObserver:(id)o selector:(SEL)s name:(NSString *)n object:(id)x;
 @end
 @interface NSRunningApplication : NSObject
-- (NSInteger)activationPolicy; - (NSString *)bundleIdentifier; - (NSImage *)icon;
+- (NSInteger)activationPolicy; - (int)processIdentifier; - (NSURL *)bundleURL; - (NSString *)bundleIdentifier; - (NSImage *)icon;
 @end
 @interface NSImage (Drawing)
 - (void)drawInRect:(NSRect)r;
@@ -105,7 +105,7 @@ Class NSClassFromString(NSString *n);
 - (NSUInteger)type; - (CGFloat)scrollingDeltaX; - (CGFloat)scrollingDeltaY; - (BOOL)hasPreciseScrollingDeltas;
 @end
 @interface NSMenuItem : NSObject
-+ (NSMenuItem *)separatorItem; - (instancetype)initWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k; - (void)setTarget:(id)t; - (void)setTitle:(NSString *)t; - (void)setSubmenu:(NSMenu *)m; - (void)setRepresentedObject:(id)o; - (id)representedObject; - (void)setKeyEquivalentModifierMask:(NSUInteger)m;
++ (NSMenuItem *)separatorItem; - (instancetype)initWithTitle:(NSString *)t action:(SEL)a keyEquivalent:(NSString *)k; - (void)setTarget:(id)t; - (void)setTitle:(NSString *)t; - (void)setState:(NSInteger)s; - (void)setHidden:(BOOL)b; - (void)setSubmenu:(NSMenu *)m; - (void)setRepresentedObject:(id)o; - (id)representedObject; - (void)setKeyEquivalentModifierMask:(NSUInteger)m;
 @end
 @interface NSMenu : NSObject
 - (instancetype)initWithTitle:(NSString *)t; - (void)addItem:(NSMenuItem *)i;
@@ -118,7 +118,7 @@ Class NSClassFromString(NSString *n);
 @end
 @protocol NSApplicationDelegate <NSObject> @end
 @interface NSApplication : NSObject
-+ (NSApplication *)sharedApplication; - (BOOL)setActivationPolicy:(NSInteger)p; - (void)setDelegate:(id)d; - (void)run; - (void)terminate:(id)s; - (void)activateIgnoringOtherApps:(BOOL)b; - (void)setMainMenu:(NSMenu *)m;
++ (NSApplication *)sharedApplication; - (BOOL)setActivationPolicy:(NSInteger)p; - (void)setDelegate:(id)d; - (void)run; - (void)terminate:(id)s; - (void)activateIgnoringOtherApps:(BOOL)b; - (void)setMainMenu:(NSMenu *)m; - (NSUInteger)currentSystemPresentationOptions;
 @end
 @interface NSText : NSObject
 - (void)copy:(id)s; - (void)paste:(id)s; - (void)selectAll:(id)s;
@@ -151,6 +151,6 @@ EventTargetRef GetApplicationEventTarget(void); OSStatus InstallEventHandler(Eve
 typedef UInt32 AudioObjectID; typedef struct { UInt32 mSelector, mScope, mElement; } AudioObjectPropertyAddress; typedef void (^AudioObjectPropertyListenerBlock)(UInt32, const AudioObjectPropertyAddress *);
 OSStatus AudioObjectGetPropertyData(AudioObjectID o, const AudioObjectPropertyAddress *a, UInt32 qs, const void *q, UInt32 *s, void *d); unsigned char AudioObjectHasProperty(AudioObjectID o, const AudioObjectPropertyAddress *a); OSStatus AudioObjectAddPropertyListenerBlock(AudioObjectID o, const AudioObjectPropertyAddress *a, dispatch_queue_t q, AudioObjectPropertyListenerBlock b);
 uint32_t CGEventSourceCounterForEventType(int32_t state, uint32_t kind); bool CGEventSourceKeyState(int32_t state, uint16_t keypress); uint64_t CGEventSourceFlagsState(int32_t state);
-typedef const struct __CFArray *CFArrayRef; typedef struct __FSEventStream *FSEventStreamRef; typedef const struct __FSEventStream *ConstFSEventStreamRef; typedef struct { long version; void *info; const void *(*retain)(const void *); void (*release)(const void *); CFStringRef (*copyDescription)(const void *); } FSEventStreamContext;
+typedef const struct __CFArray *CFArrayRef; typedef const struct __CFDictionary *CFDictionaryRef; CFArrayRef CGWindowListCopyWindowInfo(uint32_t options, uint32_t relative); typedef struct __FSEventStream *FSEventStreamRef; typedef const struct __FSEventStream *ConstFSEventStreamRef; typedef struct { long version; void *info; const void *(*retain)(const void *); void (*release)(const void *); CFStringRef (*copyDescription)(const void *); } FSEventStreamContext;
 typedef void (*FSEventStreamCallback)(ConstFSEventStreamRef, void *, size_t, void *, const UInt32 *, const uint64_t *);
 FSEventStreamRef FSEventStreamCreate(const void *a, FSEventStreamCallback c, FSEventStreamContext *x, CFArrayRef routes, uint64_t since, double delay, UInt32 flags); void FSEventStreamSetDispatchQueue(FSEventStreamRef s, dispatch_queue_t q); unsigned char FSEventStreamStart(FSEventStreamRef s);

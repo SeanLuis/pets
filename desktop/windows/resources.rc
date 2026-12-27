@@ -2,8 +2,8 @@
 1 ICON "pet.ico"
 1 RT_MANIFEST "pet.manifest"
 1 VERSIONINFO
-FILEVERSION 8,1,1,0
-PRODUCTVERSION 8,1,1,0
+FILEVERSION 8,2,0,0
+PRODUCTVERSION 8,2,0,0
 FILEOS 0x40004
 FILETYPE 1
 BEGIN
@@ -13,8 +13,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "Pet Cursor"
       VALUE "ProductName", "Pet Cursor"
-      VALUE "FileVersion", "8.1.1"
-      VALUE "ProductVersion", "8.1.1"
+      VALUE "FileVersion", "8.2"
+      VALUE "ProductVersion", "8.2"
       VALUE "OriginalFilename", "Pet Cursor.exe"
     END
   END

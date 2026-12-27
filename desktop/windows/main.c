@@ -13,6 +13,8 @@
 #include <mmsystem.h>
 #include <objbase.h>
 #include <mmdeviceapi.h>
+#include <audiopolicy.h>
+#include <time.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +26,7 @@
 #define OPEN_SETTINGS (WM_APP + 2)
 #define STEP (WM_APP + 3)
 #define CLASS L"PetCursorMain"
-enum { M_SETTINGS = 1, M_PAUSE, M_QUIT, M_QUIRK, M_BALL, M_EAT, M_CUDDLES, M_TRICK, M_PET = 100 };
+enum { M_SETTINGS = 1, M_PAUSE, M_QUIT, M_QUIRK, M_BALL, M_EAT, M_CUDDLES, M_TRICK, M_QUIET, M_NAP, M_PET = 100 };
 static const wchar_t *NAMES[] = { L"Capybara", L"Caramel dog", L"Axolotl", L"Cat", L"Rabbit", L"Fox", L"Panda", L"Raccoon", L"Sheep", L"Dragon", L"Penguin", L"Duck", L"Koala", L"Hedgehog", L"Turtle", L"Alpaca", L"Tiger", L"Unicorn", L"Frog", L"Hamster", L"Kangaroo", L"Otter", L"Sloth", L"Toucan", L"Anteater", L"Marmoset", L"Armadillo", L"Jaguar", L"Chameleon", L"Octopus", L"Dinosaur" };
 #define NMAS ((int)(sizeof NAMES / sizeof *NAMES))
 
@@ -59,10 +61,22 @@ static void startAtLogin(int si) { HKEY k; if (RegOpenKeyExW(HKEY_CURRENT_USER, 
 static void arrange(void) { arrow(paused || !core_number("hideArrow")); if (paused) for (int i = 0; i < 4; i++) ShowWindow(vf[i], SW_HIDE); }
 static double t_mine = -1e9; /* when I last opened or closed my own window */
 static void title(wchar_t *w, int n) { char b[160]; core_text("title", b, sizeof b); if (!MultiByteToWideChar(CP_UTF8, 0, b, -1, w, n)) lstrcpynW(w, L"Pet Cursor", n); } /* "Luna: baby, day 3" */
-static void tray(DWORD que) { NOTIFYICONDATAW n = { .cbSize = sizeof n }; n.hWnd = guide; n.uID = 1; n.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP; n.uCallbackMessage = NOTICE_TRAY; n.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1)); title(n.szTip, 100); if (paused) lstrcatW(n.szTip, L" (resting)"); Shell_NotifyIconW(que, &n); }
-static void restBreak(void) { paused = !paused; double v = paused; core_app("setPaused", 1, &v); arrange(); tray(NIM_MODIFY); }
+static int resting; static time_t t_nap; /* when the nap ends, by the wall clock, so it also counts while the computer sleeps */ static void tray(DWORD que) { NOTIFYICONDATAW n = { .cbSize = sizeof n }; n.hWnd = guide; n.uID = 1; n.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP; n.uCallbackMessage = NOTICE_TRAY; n.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1)); title(n.szTip, 100); if (paused) lstrcatW(n.szTip, t_nap ? L" (napping)" : resting ? L" (resting)" : L" (game mode)"); Shell_NotifyIconW(que, &n); }
+static int full_screen(void) { /* does the window in use fill the screen the pointer is on? A maximized window keeps its title bar, so it doesn't count */
+  QUERY_USER_NOTIFICATION_STATE s; if (SUCCEEDED(SHQueryUserNotificationState(&s)) && (s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE)) return 1;
+  HWND f = GetForegroundWindow(); if (!f || f == va || f == guide || !IsWindowVisible(f)) return 0; if (IsZoomed(f) && (GetWindowLongW(f, GWL_STYLE) & WS_CAPTION) == WS_CAPTION) return 0;
+  static const wchar_t *shell[] = { L"Progman", L"WorkerW", L"Shell_TrayWnd", L"Windows.UI.Core.CoreWindow", L"XamlExplorerHostIslandWindow", L"MultitaskingViewFrame", L"ForegroundStaging" }; wchar_t c[80] = L""; GetClassNameW(f, c, 80); for (int i = 0; i < 7; i++) if (!lstrcmpW(c, shell[i])) return 0; /* desktop, Start, Alt+Tab */
+  RECT r; POINT p; HMONITOR m = MonitorFromWindow(f, MONITOR_DEFAULTTONEAREST); MONITORINFO i = { .cbSize = sizeof i }; if (!GetWindowRect(f, &r) || !GetMonitorInfoW(m, &i) || !GetCursorPos(&p) || MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST) != m) return 0;
+  return r.left <= i.rcMonitor.left && r.top <= i.rcMonitor.top && r.right >= i.rcMonitor.right && r.bottom >= i.rcMonitor.bottom;
+}
+/* Two reasons to be out of the way: you sent it to rest (for a while or until you say so), or something fills the screen (game mode). The shortcut always wins. */
+static int away, ignored;
+static void settle(void) { int p = resting || (away && !ignored); if (p == paused) return; paused = p; double v = p; core_app("setPaused", 1, &v); arrange(); tray(NIM_MODIFY); }
+static void restBreak(void) { t_nap = 0; if (paused) { resting = 0; ignored = away; } else resting = 1; settle(); }
+static void nap(void) { const char *s = getenv("PET_NAP"); t_nap = time(NULL) + (s ? atoi(s) : 3600); resting = 1; settle(); }
+static void look_around(void) { static int seen; if (t_nap && time(NULL) >= t_nap) t_nap = resting = 0; seen = core_number("gameMode") && full_screen() ? seen + 1 : 0; if (!seen) ignored = 0; away = seen > 1; settle(); } /* twice in a row, so a passing window doesn't count */
 static void closes(void) { if (opened) { t_mine = clock_ms(); ShowWindow(va, SW_HIDE); opened = 0; core_app("close", 0, NULL); } }
-void system_action(const char *c) { if (!strcmp(c, "restBreak")) restBreak(); else if (!strcmp(c, "quit")) outside = 1; else if (!strcmp(c, "close")) closes(); else if (!strncmp(c, "startAtLogin", 12)) startAtLogin(c[12] == '1'); else if (!strncmp(c, "hideArrow", 9)) arrange(); }
+void system_action(const char *c) { if (!strcmp(c, "restBreak")) restBreak(); else if (!strcmp(c, "nap")) nap(); else if (!strcmp(c, "quit")) outside = 1; else if (!strcmp(c, "close")) closes(); else if (!strncmp(c, "startAtLogin", 12)) startAtLogin(c[12] == '1'); else if (!strncmp(c, "hideArrow", 9)) arrange(); }
 
 /* ── screens ── */
 static double scale_of(HMONITOR m) { UINT x = 96, y = 96; if (dpi_mon && dpi_mon(m, 0, &x, &y) == 0) return x / 96.; HDC h = GetDC(NULL); x = GetDeviceCaps(h, LOGPIXELSX); ReleaseDC(NULL, h); return x / 96.; }
@@ -77,7 +91,7 @@ static void placeAt(int i, int changed) {
   Layer *c = &layers[i]; Image im; double x, y; if (!core_layer(i >= 2 ? i + 1 : i, &im, &x, &y)) { if (c->ve) ShowWindow(vf[i], SW_HIDE); c->ve = 0; return; }
   if (c->w != im.w || c->h != im.h) { if (c->b) { DeleteDC(c->dc); DeleteObject(c->b); } BITMAPINFO b = { .bmiHeader = { sizeof(BITMAPINFOHEADER), im.w, -im.h, 1, 32, BI_RGB } }; c->dc = CreateCompatibleDC(NULL); c->b = CreateDIBSection(c->dc, &b, DIB_RGB_COLORS, &c->px, NULL, 0); SelectObject(c->dc, c->b); c->w = im.w; c->h = im.h; changed = 1; }
   POINT p = { mon.left + (int)x, mon.top + (int)y }, o = { 0, 0 }; if (!changed && c->ve && p.x == c->x && p.y == c->y) return; c->x = p.x; c->y = p.y; if (changed) { GdiFlush(); for (int f = 0; f < im.h; f++) memcpy((BYTE *)c->px + f * im.w * 4, im.px + f * im.step, im.w * 4); }
-  SIZE s = { im.w, im.h }; BLENDFUNCTION bf = { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA }; UpdateLayeredWindow(vf[i], NULL, &p, &s, c->dc, &o, 0, &bf, ULW_ALPHA); if (!c->ve) { ShowWindow(vf[i], SW_SHOWNOACTIVATE); c->ve = 1; }
+  SIZE s = { im.w, im.h }; BLENDFUNCTION bf = { AC_SRC_OVER, 0, i == 0 || i == 3 ? (BYTE)(core_number("fade") * 255) : 255, AC_SRC_ALPHA }; /* see-through while you type */ UpdateLayeredWindow(vf[i], NULL, &p, &s, c->dc, &o, 0, &bf, ULW_ALPHA); if (!c->ve) { ShowWindow(vf[i], SW_SHOWNOACTIVATE); c->ve = 1; }
 }
 
 /* ── what happens on the computer ──
@@ -128,8 +142,20 @@ static void music(double t) { /* measures the volume coming out of the speaker: 
   static int n, height, exists; if (!t_med || t - t_med > 30000) { t_med = t; if (meter) meter->v->Release(meter); meter = NULL; IMMDeviceEnumerator *e = NULL; IMMDevice *v = NULL; if (SUCCEEDED(CoCreateInstance(&CLSID_MMDeviceEnumerator, NULL, CLSCTX_ALL, &IID_IMMDeviceEnumerator, (void **)&e)) && SUCCEEDED(IMMDeviceEnumerator_GetDefaultAudioEndpoint(e, eRender, eMultimedia, &v))) IMMDevice_Activate(v, &ID_METER, CLSCTX_ALL, NULL, (void **)&meter); if (v) IMMDevice_Release(v); if (e) IMMDeviceEnumerator_Release(e); } if (!meter) return;
   float p = 0; if (FAILED(meter->v->GetPeakValue(meter, &p))) { meter->v->Release(meter); meter = NULL; p = 0; } height += p > .012; if (++n < 40) return; int si = exists ? height >= 18 : height >= 37; n = height = 0; if (si != exists) { exists = si; double q = si; core_app("music", 1, &q); } /* 40 samples = 5 seconds */
 }
+static int recording(void) { /* is any program using a microphone? Windows keeps a list of who is; nothing is listened to */
+  IMMDeviceEnumerator *e = NULL; IMMDeviceCollection *l = NULL; UINT n = 0; int si = 0; if (FAILED(CoCreateInstance(&CLSID_MMDeviceEnumerator, NULL, CLSCTX_ALL, &IID_IMMDeviceEnumerator, (void **)&e))) return 0;
+  if (SUCCEEDED(IMMDeviceEnumerator_EnumAudioEndpoints(e, eCapture, DEVICE_STATE_ACTIVE, &l))) IMMDeviceCollection_GetCount(l, &n);
+  for (UINT i = 0; i < n && !si; i++) {
+    IMMDevice *v = NULL; IAudioSessionManager2 *m = NULL; IAudioSessionEnumerator *s = NULL; int k = 0; if (FAILED(IMMDeviceCollection_Item(l, i, &v))) continue;
+    if (SUCCEEDED(IMMDevice_Activate(v, &IID_IAudioSessionManager2, CLSCTX_ALL, NULL, (void **)&m)) && SUCCEEDED(IAudioSessionManager2_GetSessionEnumerator(m, &s))) IAudioSessionEnumerator_GetCount(s, &k);
+    for (int j = 0; j < k && !si; j++) { IAudioSessionControl *c = NULL; AudioSessionState z = AudioSessionStateInactive; if (SUCCEEDED(IAudioSessionEnumerator_GetSession(s, j, &c))) { if (SUCCEEDED(IAudioSessionControl_GetState(c, &z)) && z == AudioSessionStateActive) si = 1; IAudioSessionControl_Release(c); } }
+    if (s) IAudioSessionEnumerator_Release(s); if (m) IAudioSessionManager2_Release(m); IMMDevice_Release(v);
+  }
+  if (l) IMMDeviceCollection_Release(l); IMMDeviceEnumerator_Release(e); return si;
+}
 static BOOL CALLBACK counts(HWND v, LPARAM n) { if (v != va && IsWindowVisible(v) && !GetWindow(v, GW_OWNER) && GetWindowTextLengthW(v) && !(GetWindowLongW(v, GWL_EXSTYLE) & WS_EX_TOOLWINDOW)) (*(int *)n)++; return TRUE; }
-static void every_tick(void) { /* power, battery and drives */
+static void every_tick(void) { /* power, battery, drives and the microphone */
+  { static int mic, n; n = recording() ? n < 2 ? n + 1 : 2 : n ? n - 1 : 0; int v = n == 2 || (mic && n); if (v != mic) { mic = v; double q = v; core_app("mic", 1, &q); } } /* twice in a row, so a blip doesn't count */
   static int corr = -1, few, full = 1; static DWORD disc; SYSTEM_POWER_STATUS s; if (GetSystemPowerStatus(&s) && !(s.BatteryFlag & 128) && s.BatteryFlag != 255) { int c = s.ACLineStatus == 1, by = s.BatteryLifePercent; if (c && corr == 0) event("power"); corr = c; if (!c && by <= 20 && !few) { few = 1; event("battery"); } else if (c || (by > 25 && by <= 100)) few = 0; if (c && by >= 99 && by <= 100 && !full) { full = 1; event("done"); } else if (by < 95) full = 0; }
   { static int nv = -1; int n = 0; EnumWindows(counts, (LPARAM)&n); if (nv >= 0 && n != nv && clock_ms() - t_mine > 2500) event(n > nv ? "open" : "close"); nv = n; } /* how many windows there are, not which ones */
   { static wchar_t ut[100]; wchar_t w[100]; title(w, 100); if (lstrcmpW(w, ut)) { lstrcpyW(ut, w); tray(NIM_MODIFY); } }
@@ -160,7 +186,7 @@ static LRESULT CALLBACK proc_settings(HWND v, UINT m, WPARAM w, LPARAM l) {
 }
 
 static void menu(void) {
-  HMENU h = CreatePopupMenu(), s = CreatePopupMenu(); for (int i = 0; i < NMAS; i++) AppendMenuW(s, MF_STRING, M_PET + i, NAMES[i]); { wchar_t w[100]; title(w, 100); AppendMenuW(h, MF_STRING | MF_GRAYED, 0, w); AppendMenuW(h, MF_SEPARATOR, 0, NULL); } AppendMenuW(h, MF_STRING, M_SETTINGS, L"Choose pet and settings…"); AppendMenuW(h, MF_POPUP, (UINT_PTR)s, L"Change pet"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_QUIRK, L"Do its quirk"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_TRICK, L"Do a trick"); AppendMenuW(h, MF_SEPARATOR, 0, NULL); { int g = MF_STRING | (paused ? MF_GRAYED : 0); AppendMenuW(h, g, M_BALL, L"Throw the ball"); AppendMenuW(h, g, M_EAT, L"Give it a treat"); AppendMenuW(h, g, M_CUDDLES, L"Cuddle it"); } AppendMenuW(h, MF_SEPARATOR, 0, NULL); AppendMenuW(h, MF_STRING, M_PAUSE, paused ? L"Bring it back\tCtrl+Alt+M" : L"Send it to rest\tCtrl+Alt+M"); AppendMenuW(h, MF_STRING, M_QUIT, L"Quit"); SetMenuDefaultItem(h, M_SETTINGS, FALSE);
+  HMENU h = CreatePopupMenu(), s = CreatePopupMenu(); for (int i = 0; i < NMAS; i++) AppendMenuW(s, MF_STRING, M_PET + i, NAMES[i]); { wchar_t w[100]; title(w, 100); AppendMenuW(h, MF_STRING | MF_GRAYED, 0, w); AppendMenuW(h, MF_SEPARATOR, 0, NULL); } AppendMenuW(h, MF_STRING, M_SETTINGS, L"Choose pet and settings…"); AppendMenuW(h, MF_POPUP, (UINT_PTR)s, L"Change pet"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_QUIRK, L"Do its quirk"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_TRICK, L"Do a trick"); AppendMenuW(h, MF_SEPARATOR, 0, NULL); { int g = MF_STRING | (paused ? MF_GRAYED : 0); AppendMenuW(h, g, M_BALL, L"Throw the ball"); AppendMenuW(h, g, M_EAT, L"Give it a treat"); AppendMenuW(h, g, M_CUDDLES, L"Cuddle it"); } AppendMenuW(h, MF_SEPARATOR, 0, NULL); AppendMenuW(h, MF_STRING | (core_number("quiet") ? MF_CHECKED : 0), M_QUIET, L"Quiet mode"); AppendMenuW(h, MF_STRING, M_PAUSE, paused ? L"Bring it back\tCtrl+Alt+M" : L"Send it to rest\tCtrl+Alt+M"); if (!paused) AppendMenuW(h, MF_STRING, M_NAP, L"Nap for 1 hour"); AppendMenuW(h, MF_STRING, M_QUIT, L"Quit"); SetMenuDefaultItem(h, M_SETTINGS, FALSE);
   POINT p; GetCursorPos(&p); SetForegroundWindow(guide); TrackPopupMenu(h, TPM_RIGHTBUTTON, p.x, p.y, 0, guide, NULL); PostMessageW(guide, WM_NULL, 0, 0); DestroyMenu(h);
 }
 static void raw(HRAWINPUT h) { /* mouse only: clicks and wheel, even when the app isn't in front */
@@ -173,7 +199,7 @@ static LRESULT CALLBACK proc_guide(HWND v, UINT m, WPARAM w, LPARAM l) {
   switch (m) {
     case WM_INPUT: raw((HRAWINPUT)l); break; case STEP: event(NOTICES[w < 7 ? w : 0]); return 0; case WM_CLIPBOARDUPDATE: { static double u; double t = clock_ms(); if (t - u > 400) event(t - t_short < 900 ? "cut" : "copy"); u = t; t_short = -1e9; return 0; } case OPEN_SETTINGS: opens(); return 0; case WM_HOTKEY: restBreak(); return 0;
     case NOTICE_TRAY: if (LOWORD(l) == WM_LBUTTONUP) opens(); else if (LOWORD(l) == WM_RBUTTONUP || LOWORD(l) == WM_CONTEXTMENU) menu(); return 0;
-    case WM_COMMAND: { int k = LOWORD(w); if (k == M_SETTINGS) opens(); else if (k == M_PAUSE) restBreak(); else if (k == M_QUIT) outside = 1; else if (k == M_QUIRK) core_app_text("play", "quirk"); else if (k == M_BALL) core_app_text("play", "ball"); else if (k == M_EAT) core_app_text("play", "eat"); else if (k == M_CUDDLES) core_app_text("play", "cuddles"); else if (k == M_TRICK) core_app_text("play", "trick"); else if (k >= M_PET && k < M_PET + NMAS) { double i = k - M_PET; core_app("choose", 1, &i); } return 0; }
+    case WM_COMMAND: { int k = LOWORD(w); if (k == M_SETTINGS) opens(); else if (k == M_PAUSE) restBreak(); else if (k == M_NAP) nap(); else if (k == M_QUIET) { double q = !core_number("quiet"); core_app("setQuiet", 1, &q); } else if (k == M_QUIT) outside = 1; else if (k == M_QUIRK) core_app_text("play", "quirk"); else if (k == M_BALL) core_app_text("play", "ball"); else if (k == M_EAT) core_app_text("play", "eat"); else if (k == M_CUDDLES) core_app_text("play", "cuddles"); else if (k == M_TRICK) core_app_text("play", "trick"); else if (k >= M_PET && k < M_PET + NMAS) { double i = k - M_PET; core_app("choose", 1, &i); } return 0; }
     case WM_DISPLAYCHANGE: case WM_SETTINGCHANGE: { POINT p; GetCursorPos(&p); screen(p, 1); break; } case WM_ENDSESSION: if (w) { arrow(1); outside = 1; } return 0; case WM_CLOSE: outside = 1; return 0;
   }
   return DefWindowProcW(v, m, w, l);
@@ -199,6 +225,7 @@ int WINAPI wWinMain(HINSTANCE i, HINSTANCE a, PWSTR order, int s) {
     loops++; if (debug && clock_ms() - each > 2000) { char q[120]; sprintf(q, "loops %d frames %d engine %.1f ms", loops / 2, frames / 2, frames ? spent / frames : 0); system_log(q); loops = frames = 0; spent = 0; each = clock_ms(); }
     MSG m; while (PeekMessageW(&m, NULL, 0, 0, PM_REMOVE)) { if (m.message == WM_QUIT) outside = 1; TranslateMessage(&m); DispatchMessageW(&m); }
     double t = clock_ms(); if (t < prox - .5) { POINT q; GetCursorPos(&q); if (paused || (q.x == ult.x && q.y == ult.y)) { DWORD e = (DWORD)(prox - t); if (e > 16) e = 16; MsgWaitForMultipleObjects(0, NULL, FALSE, e < 1 ? 1 : e, QS_ALLINPUT); continue; } }
+    { static double lk; if (t > lk) { lk = t + 500; look_around(); } }
     if (!paused) {
       POINT q; if (GetCursorPos(&q) && (q.x != ult.x || q.y != ult.y)) { screen(q, 0); ult = q; double v[2] = { q.x - mon.left, q.y - mon.top }; core_app("move", 2, v); }
       CURSORINFO ci = { .cbSize = sizeof ci }; if (GetCursorInfo(&ci) && ci.hCursor != uc) { uc = ci.hCursor; double v = uc == c_hand ? 1 : uc == c_text ? 2 : 0, es = uc == c_waiting || uc == c_starting; static double ue; core_app("mode", 1, &v); if (es != ue) { ue = es; core_app("waiting", 1, &es); } }

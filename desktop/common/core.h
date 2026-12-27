@@ -23,7 +23,7 @@ int core_layer(int which, Image *im, double *x, double *y);
 
 /* what each system has to know how to do */
 void system_save(const char *json);
-void system_action(const char *which); /* "restBreak" "quit" "close" "startAtLogin1" "startAtLogin0" "hideArrow1" "hideArrow0" */
+void system_action(const char *which); /* "restBreak" "nap" "quit" "close" "startAtLogin1" "startAtLogin0" "hideArrow1" "hideArrow0" */
 void system_play(const int16_t *samples, int n, int hz);
 void system_log(const char *text);
 /* n small screen patches (x, y of the center): the most common color in each one and the one that contrasts most with it. 0xFFFFFFFF = unknown */

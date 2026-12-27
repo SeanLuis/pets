@@ -16,6 +16,7 @@
 #import <dlfcn.h>
 #import <sys/stat.h>
 #import <time.h>
+#import <stdlib.h>
 #include "files.h"
 
 static NSString *const kSettings = @"settings";
@@ -24,17 +25,18 @@ static NSString *const kSettings = @"settings";
   NSWindow *cape, *panel;
   WKWebView *scene, *settings;
   NSStatusItem *item;
-  NSMenuItem *pauseItem, *titleItem;
+  NSMenuItem *pauseItem, *napItem, *titleItem, *quietItem;
   NSRect frameBox;
   NSPoint lastPt;
   double wheel;
-  BOOL list, paused, wantsHidden, hidden;
+  BOOL list, paused, wantsHidden, hidden, gameMode, resting, away, ignored;
   int times;
   NSString *mode, *spots[4];
   id activity;
   uint32_t keystrokes;
   NSInteger copyCount;
   double tShort;
+  time_t napEnds;
 }
 - (void)toggleRestPause;
 @end
@@ -50,7 +52,7 @@ static NSString *const kSettings = @"settings";
   WKWebViewConfiguration *c = [[WKWebViewConfiguration alloc] init];
   [[c userContentController] addScriptMessageHandler:self name:@"app"];
   NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSettings];
-  NSString *typeface = [NSString stringWithFormat:@"window.SETTINGS=%@;window.START_AT_LOGIN=%d;", saved ? saved : @"null", [self loginItemState]];
+  NSString *typeface = [NSString stringWithFormat:@"window.SETTINGS=%@;window.START_AT_LOGIN=%d;window.PAUSED=%d;", saved ? saved : @"null", [self loginItemState], paused];
   WKUserScript *s = [[WKUserScript alloc] initWithSource:typeface injectionTime:0 forMainFrameOnly:YES];
   [[c userContentController] addUserScript:s];
   [c setMediaTypesRequiringUserActionForPlayback:0];
@@ -181,6 +183,7 @@ static BOOL allowInBackground(void) {
 }
 
 - (void)lookout:(NSTimer *)t {
+  static int k; if (list && ++k % 4 == 0) [self lookAround];
   if (!list || paused) return;
   if (hidden && times < 60 && CGCursorIsVisible()) { times++; CGDisplayHideCursor(CGMainDisplayID()); } // some app showed it again
   NSString *m = @"";
@@ -204,6 +207,7 @@ static BOOL allowInBackground(void) {
   if (![d isKindOfClass:[NSDictionary class]]) return;
   NSString *t = [d objectForKey:@"t"]; NSString *json = [d objectForKey:@"json"]; BOOL v = [[d objectForKey:@"v"] boolValue];
   NSString *title = [d objectForKey:@"title"]; if ([title isKindOfClass:[NSString class]]) [titleItem setTitle:title]; // "Luna: baby, day 3"
+  if ([d objectForKey:@"game"]) { gameMode = [[d objectForKey:@"game"] boolValue]; [quietItem setState:[[d objectForKey:@"quiet"] boolValue] ? 1 : 0]; }
   if ([t isEqualToString:@"list"]) { list = YES; wantsHidden = v; lastPt.x = -99999; [self heartbeat:nil]; [self arrow]; [self step:nil]; }
   else if ([t isEqualToString:@"update"] && json) [self js:[NSString stringWithFormat:@"app.update(%@)", json]];
   else if ([t isEqualToString:@"save"] && json) {
@@ -214,6 +218,7 @@ static BOOL allowInBackground(void) {
   else if ([t isEqualToString:@"play"] && json) [self js:[NSString stringWithFormat:@"app.play(%@)", json]];
   else if ([t isEqualToString:@"startAtLogin"]) { int r = [self setLoginItem:v]; [settings evaluateJavaScript:[NSString stringWithFormat:@"window.startAtLogin&&startAtLogin(%d)", r] completionHandler:nil]; }
   else if ([t isEqualToString:@"restBreak"]) [self toggleRestPause];
+  else if ([t isEqualToString:@"nap"]) [self nap:nil];
   else if ([t isEqualToString:@"close"]) [panel orderOut:nil];
 }
 
@@ -241,15 +246,28 @@ static BOOL allowInBackground(void) {
 - (void)eat:(id)m { [self js:@"app.play('eat')"]; }
 - (void)petIt:(id)m { [self js:@"app.play('cuddles')"]; }
 - (void)trick:(id)m { [self js:@"app.play('trick')"]; }
+- (void)quiet:(id)m { [self js:@"app.update({quiet:!app.quiet})"]; }
 - (void)quit:(id)m { [NSApp terminate:nil]; }
 - (void)restBreak:(id)m { [self toggleRestPause]; }
 - (void)seePanel:(id)m { [self showPanel]; }
 
-- (void)toggleRestPause {
-  paused = !paused;
+/* Two reasons to be out of the way: you sent it to rest (for a while or until you say so), or a game, a movie or some slides fill the screen (game mode).
+ * The shortcut always wins. */
+- (void)toggleRestPause { napEnds = 0; if (paused) { resting = NO; ignored = away; } else resting = YES; [self settle]; }
+
+- (void)nap:(id)m { const char *s = getenv("PET_NAP"); napEnds = time(NULL) + (s ? atoi(s) : 3600); resting = YES; [self settle]; } // by the wall clock, so it also counts while the Mac sleeps
+
+- (void)lookAround { // twice in a row, so a passing window doesn't count
+  if (napEnds && time(NULL) >= napEnds) { napEnds = 0; resting = NO; }
+  static int seen; seen = gameMode && [self fullScreen] ? seen + 1 : 0; if (!seen) ignored = NO; away = seen > 1; [self settle];
+}
+
+- (void)settle {
+  BOOL p = resting || (away && !ignored); if (p == paused) return;
+  paused = p;
   [self arrow];
   if (paused) [cape orderOut:nil]; else { lastPt.x = -99999; [cape orderFrontRegardless]; }
-  [pauseItem setTitle:paused ? @"Bring it back" : @"Send it to rest"];
+  [pauseItem setTitle:paused ? @"Bring it back" : @"Send it to rest"]; [napItem setHidden:paused];
   [[item button] setAppearsDisabled:paused];
   if (settings) [settings evaluateJavaScript:[NSString stringWithFormat:@"window.paused&&paused(%d)", paused] completionHandler:nil];
 }
@@ -277,8 +295,10 @@ static BOOL allowInBackground(void) {
   [m addItem:[NSMenuItem separatorItem]];
   [self option:@"Customize…" perform:@selector(seePanel:) keypress:@"," en:m];
   [m addItem:[NSMenuItem separatorItem]];
+  quietItem = [self option:@"Quiet mode" perform:@selector(quiet:) keypress:@"" en:m];
   pauseItem = [self option:@"Send it to rest" perform:@selector(restBreak:) keypress:@"m" en:m];
   [pauseItem setKeyEquivalentModifierMask:(1 << 18) | (1 << 19) | (1 << 20)];
+  napItem = [self option:@"Nap for 1 hour" perform:@selector(nap:) keypress:@"" en:m];
   [m addItem:[NSMenuItem separatorItem]];
   [self option:@"Quit" perform:@selector(quit:) keypress:@"q" en:m];
   [item setMenu:m];
@@ -301,6 +321,31 @@ static OSStatus shortcut(EventHandlerCallRef h, EventRef e, void *yo) { [(Pet *)
   InstallEventHandler(GetApplicationEventTarget(), shortcut, 1, &t, self, NULL);
   EventHotKeyID id_; id_.signature = 'pcur'; id_.id = 1; EventHotKeyRef ref = NULL;
   RegisterEventHotKey(46, 256 | 2048 | 4096, id_, GetApplicationEventTarget(), 0, &ref);
+}
+
+// ───── game mode ─────
+/* On a Mac many people work in full screen, so that alone isn't enough: it also has to be a game, or something keeping
+ * the display awake, like a movie or some slides. Only the position of the windows is read, never what they show. */
+- (BOOL)displayKeptAwake {
+  static int (*status)(CFDictionaryRef *); static int finished; if (!finished) { finished = 1; void *k = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_LAZY); if (k) status = dlsym(k, "IOPMCopyAssertionsStatus"); }
+  CFDictionaryRef c = NULL; if (!status || status(&c) || !c) return NO; NSDictionary *s = (NSDictionary *)c;
+  BOOL v = [[s objectForKey:@"PreventUserIdleDisplaySleep"] intValue] > 0 || [[s objectForKey:@"NoDisplaySleepAssertion"] intValue] > 0; [s release]; return v;
+}
+
+- (BOOL)fullScreen {
+  NSRunningApplication *a = [[NSWorkspace sharedWorkspace] frontmostApplication]; if (!a || [a processIdentifier] == [[NSProcessInfo processInfo] processIdentifier]) return NO;
+  NSString *kind = [[[NSBundle bundleWithURL:[a bundleURL]] infoDictionary] objectForKey:@"LSApplicationCategoryType"]; BOOL game = [kind isKindOfClass:[NSString class]] && [kind hasSuffix:@"games"];
+  if (!game && ![self displayKeptAwake]) return NO;
+  NSRect s = [self screenOf:[NSEvent mouseLocation]], one = [(NSScreen *)[[NSScreen screens] objectAtIndex:0] frame]; double top = one.size.height - s.origin.y - s.size.height; // windows are measured from the top
+  BOOL bar = ([NSApp currentSystemPresentationOptions] & ((1 << 2) | (1 << 3) | (1 << 10))) == 0, found = NO; // is the menu bar there?
+  NSArray *l = (NSArray *)CGWindowListCopyWindowInfo(1 | 16, 0); // on screen, without the desktop
+  for (NSUInteger i = 0; i < [l count] && !found; i++) {
+    NSDictionary *w = [l objectAtIndex:i], *b = [w objectForKey:@"kCGWindowBounds"]; if ([[w objectForKey:@"kCGWindowOwnerPID"] intValue] != [a processIdentifier]) continue;
+    double x = [[b objectForKey:@"X"] doubleValue], y = [[b objectForKey:@"Y"] doubleValue], an = [[b objectForKey:@"Width"] doubleValue], al = [[b objectForKey:@"Height"] doubleValue];
+    double notch = bar ? 0 : 50; // in full screen, a window stays below the camera
+    found = x <= s.origin.x && x + an >= s.origin.x + s.size.width && y <= top + notch && y + al >= top + s.size.height;
+  }
+  [l release]; return found;
 }
 
 // ───── volume changes ─────
@@ -343,6 +388,14 @@ static double nowMs(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t
   if (AudioObjectGetPropertyData(1, &a, 0, NULL, &tam, &o) || !o) return 0; tam = sizeof v; return AudioObjectGetPropertyData(o, &b, 0, NULL, &tam, &v) ? 0 : v;
 }
 
+/* Is any app using a microphone? macOS 14 and later say which apps are; before that, whether the microphone is on. Nothing is listened to, so no permission is needed. */
+- (BOOL)recording {
+  AudioObjectID l[512], in = 0, out = 0; UInt32 tam = sizeof l; AudioObjectPropertyAddress a = { 'prs#', 'glob', 0 }, r = { 'piri', 'glob', 0 };
+  if (!AudioObjectGetPropertyData(1, &a, 0, NULL, &tam, l)) { for (UInt32 i = 0; i < tam / sizeof *l; i++) { UInt32 v = 0, t = sizeof v; if (!AudioObjectGetPropertyData(l[i], &r, 0, NULL, &t, &v) && v) return YES; } return NO; }
+  a.mSelector = 'dIn '; tam = sizeof in; if (AudioObjectGetPropertyData(1, &a, 0, NULL, &tam, &in)) return NO; a.mSelector = 'dOut'; tam = sizeof out; AudioObjectGetPropertyData(1, &a, 0, NULL, &tam, &out);
+  return in != out && [self audio:'dIn ']; // on a headset that is both things, there's no telling a call from music
+}
+
 - (void)energy {
   static CFTypeRef (*entire)(void); static CFTypeRef (*list_)(CFTypeRef); static CFTypeRef (*de)(CFTypeRef, CFTypeRef); static int finished; static int onPower = -1, few, full = 1;
   if (!finished) { finished = 1; void *k = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_LAZY); if (k) { entire = dlsym(k, "IOPSCopyPowerSourcesInfo"); list_ = dlsym(k, "IOPSCopyPowerSourcesList"); de = dlsym(k, "IOPSGetPowerSourceDescription"); } }
@@ -357,6 +410,7 @@ static double nowMs(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t
 - (void)pollTick { // eight times a second: whether something was copied; every second, music; every three, power
   static int n, seg, exists; NSInteger c = [[NSPasteboard generalPasteboard] changeCount];
   if (copyCount && c != copyCount) { [self event:nowMs() - tShort < .9 ? @"cut" : @"copy"]; tShort = 0; } copyCount = c;
+  if (n % 8 == 4) { static int mic, k; k = [self recording] ? k < 2 ? k + 1 : 2 : k ? k - 1 : 0; int v = k == 2 || (mic && k); if (v != mic) { mic = v; [self js:[NSString stringWithFormat:@"app.mic(%d)", v]]; } } // twice in a row, so a blip doesn't count
   if (++n % 8 == 0) { BOOL m = [self audio:'dOut'] && ![self audio:'dIn ']; seg = m ? seg + 1 : 0; int h = seg >= 5 || (exists && m); if (h != exists) { exists = h; [self js:[NSString stringWithFormat:@"app.music(%d)", h]]; } }
   if (n % 25 == 0) [self energy];
 }

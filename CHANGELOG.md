@@ -6,6 +6,15 @@
 
 The apps aren't signed, so macOS and Windows warn you the first time. Each .zip explains what to do, and there is more help in [Troubleshooting](https://github.com/SeanLuis/pets#troubleshooting).
 
+**What's new in 8.2**
+
+- Game mode: your pet steps aside by itself when a game, a movie or some slides fill the screen, gives you the arrow back, and returns when you leave. It's on by default.
+- Quiet mode: your pet just follows you, without playing, making sounds or reacting. Turn it on in the settings, or from the paw menu on Mac and Windows.
+- Meeting mode: your pet goes quiet by itself while the microphone is in use, so it won't dance in the middle of a call. It only checks whether the microphone is on; it never listens. On by default.
+- It turns see-through while you type over text, so it never covers what you're writing. On by default.
+- Nap for 1 hour: it goes away and comes back by itself. The shortcut wakes it early.
+- Linux: quick shortcuts such as cut, paste and save are no longer missed when the computer is busy.
+
 **What's new in 8.1.1**
 
 - Pet Cursor now has a license: free for noncommercial use, under the PolyForm Noncommercial License 1.0.0. Selling it or using it commercially isn't allowed. The license is included in every .zip.

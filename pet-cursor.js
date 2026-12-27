@@ -1,4 +1,4 @@
-/*! pet-cursor 8.1.1
+/*! pet-cursor 8.2
  * Required Notice: Copyright (c) 2026 SeanLuis (https://github.com/SeanLuis/pets)
  * Free for noncommercial use only, under the PolyForm Noncommercial License 1.0.0:
  * https://polyformproject.org/licenses/noncommercial/1.0.0

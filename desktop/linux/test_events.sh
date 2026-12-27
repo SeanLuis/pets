@@ -7,7 +7,7 @@ printf 'XDG_DESKTOP_DIR="$HOME/Desktop"\nXDG_DOWNLOAD_DIR="$HOME/Downloads"\nXDG
 echo Mains > $C/sys/AC/type; echo 0 > $C/sys/AC/online; echo Battery > $C/sys/BAT0/type; echo 30 > $C/sys/BAT0/capacity; echo Discharging > $C/sys/BAT0/status; echo closed > $C/aso/card0/pcm0p/sub0/status
 Xvfb :77 -screen 0 1280x800x24 +extension Composite +extension RANDR -fbdir /tmp/fb >/tmp/xv.log 2>&1 & XV=$!; sleep 1; openbox >/dev/null 2>&1 & sleep .5; xcompmgr -n >/dev/null 2>&1 & sleep .4
 xterm -geometry 60x18+80+60 -bg white -fg black -e 'cat' & sleep 1
-$ROOT/out/pet-cursor-x86_64 --silent >/tmp/mc.log 2>&1 & MC=$!; sleep 1.2
+$ROOT/out/pet-cursor-$(uname -m) --silent >/tmp/mc.log 2>&1 & MC=$!; sleep 1.2
 k=0; shot(){ convert xwd:/tmp/fb/Xvfb_screen0 -crop 260x250+${FX:-540}+${FY:-280} +repage /tmp/ls_$(printf %02d $k)_$1.png; k=$((k+1)); }
 say(){ echo "— $1" >> /tmp/mc.log; }
 xdotool mousemove 700 460; sleep 2.2
