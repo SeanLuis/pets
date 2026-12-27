@@ -23,7 +23,10 @@ int core_layer(int which, Image *im, double *x, double *y);
 
 /* what each system has to know how to do */
 void system_save(const char *json);
-void system_action(const char *which); /* "restBreak" "nap" "quit" "close" "startAtLogin1" "startAtLogin0" "hideArrow1" "hideArrow0" */
+void system_action(const char *which); /* "restBreak" "nap" "quit" "close" "startAtLogin1" "startAtLogin0" "hideArrow1" "hideArrow0"
+                                       "checkUpdate" (read UPDATE_URL in the background, then app.latest) "newVersion8.3" (say it) "getUpdate" (open UPDATE_PAGE) */
+#define UPDATE_URL "https://seanluis.github.io/pets/version.txt"
+#define UPDATE_PAGE "https://seanluis.github.io/pets/#getIt"
 void system_play(const int16_t *samples, int n, int hz);
 void system_log(const char *text);
 /* n small screen patches (x, y of the center): the most common color in each one and the one that contrasts most with it. 0xFFFFFFFF = unknown */

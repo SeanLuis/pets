@@ -7,7 +7,7 @@
 const send = (t, o) => { try { webkit.messageHandlers.app.postMessage({ t, ...o }); } catch (e) { } };
 const M = PetCursor.PETS;
 const G = { ...(window.SETTINGS || {}) }; if (typeof G.clothes !== 'string') delete G.head; // seasonal clothes arrived in version 7
-const aj = { pet: 'capybara', color: 'chestnut', head: 'seasonal', clothes: 'seasonal', growUp: true, friend: '', growth: {}, size: 88, speed: 1, sound: false, volume: .7, rest: true, footprints: false, hideArrow: true, keystrokes: true, actions: true, breaks: false, gameMode: true, meeting: true, fade: true, quiet: false, name: '', ...G };
+const aj = { pet: 'capybara', color: 'chestnut', head: 'seasonal', clothes: 'seasonal', growUp: true, friend: '', growth: {}, size: 88, speed: 1, sound: false, volume: .7, rest: true, footprints: false, hideArrow: true, keystrokes: true, actions: true, breaks: false, gameMode: true, meeting: true, fade: true, quiet: false, updates: true, name: '', ...G };
 if (!M[aj.pet]) aj.pet = 'capybara';
 if (!M[aj.friend] || aj.friend === aj.pet) aj.friend = '';
 // growing up: the journal keeps the day each pet arrived and how many different days it has been around
@@ -15,7 +15,7 @@ const C = PetCursor, today = () => window.TODAY ? new Date(window.TODAY) : new D
 function logDay() { young = C.growth(aj.growth, aj.pet, today()); aj.growth = young.journal; youngF = aj.friend ? C.growth(aj.growth, aj.friend, today()) : null; if (youngF) aj.growth = youngF.journal; shownAge = null; }
 logDay(); const premiere = young.brandNew && young.days > 1; if (premiere) shownAge = young.before; // first time today: it shows up as it was yesterday and grows right then
 const title = () => (aj.name || M[aj.pet].name) + (aj.growUp ? `: ${young.stageName.toLowerCase()}, day ${young.days}` : '');
-const save = () => send('save', { json: JSON.stringify({ ...aj, day }), v: aj.hideArrow, game: aj.gameMode, quiet: aj.quiet, title: title() });
+const save = () => send('save', { json: JSON.stringify({ ...aj, day }), v: aj.hideArrow, game: aj.gameMode, quiet: aj.quiet, updates: aj.updates, title: title() });
 function celebrates() {
   const c = young, q = c.gained, t = q.find(p => p.trick); shownAge = null; if (aj.growUp && c.age > c.before) mc.growUp(c.age); mc.update(engine(aj));
   day = `Day ${c.days} together.` + (c.birthday ? ' Today is its birthday!' : c.leveledUp ? ` It's now a ${c.stageName.toLowerCase()}.` : '') + (q.length ? ' ' + q.map(p => (p.trick ? 'Learned: ' : 'Earned: ') + p.n.toLowerCase()).join('. ') + '.' : ''); save(); if (t) setTimeout(() => mc.play(t.trick), 3600);
@@ -44,5 +44,5 @@ window.app = {
     delete n.growth; Object.assign(aj, n); if (aj.friend === aj.pet) aj.friend = ''; if ('pet' in n || 'friend' in n) { logDay(); day = ''; } shownAge = null; mc.update(engine(aj)); app.music(sounds); save();
   }
 };
-send('list', { v: aj.hideArrow, game: aj.gameMode, quiet: aj.quiet, title: title() });
+send('list', { v: aj.hideArrow, game: aj.gameMode, quiet: aj.quiet, updates: aj.updates, title: title() });
 </script></body></html>

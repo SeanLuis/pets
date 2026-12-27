@@ -1,4 +1,6 @@
 {
+ "From version 8.3, the app checks once a week and tells you in its menu and its settings. It never installs anything by itself. To update, quit it, download the new version here and put it in place of the old one; on Linux, run the installer again. Your pet and its progress are kept, and your computer may ask you to allow the app again.": "A partir da versão 8.3, o app confere uma vez por semana e avisa no menu e nos ajustes. Ele nunca instala nada sozinho. Para atualizar, feche o app, baixe aqui a versão nova e coloque no lugar da antiga; no Linux, rode o instalador de novo. Seu bichinho e o progresso dele são mantidos, e o computador pode pedir para você permitir o app outra vez.",
+ "How do I know if there’s a new version?": "Como sei se há uma versão nova?",
  "Thirty-one animated pets that replace your mouse arrow, grow up with you and react to what you do on your computer. For Mac, Windows, Linux and web pages.": "Trinta e um pets animados que substituem a seta do mouse, crescem com você e reagem ao que você faz no computador. Para Mac, Windows, Linux e páginas da web.",
  "Sections": "Seções",
  "Play": "Jogar",
@@ -268,7 +270,7 @@
  "If you choose the chameleon, the color of three tiny points on the screen around it. On Mac it uses the open app’s icon instead.": "Se você escolher o camaleão, a cor de três pontinhos da tela ao redor dele. No Mac, ele usa a do ícone do app aberto.",
  "It doesn’t read or save what you type.": "Não lê nem guarda o que você digita.",
  "It doesn’t open your files or look at what you copy.": "Não abre seus arquivos nem olha o que você copia.",
- "It doesn’t connect to the internet or send data to anyone.": "Não se conecta à internet nem manda dados para ninguém.",
+ "It doesn’t send anything about you to anyone. It only goes online once a week, to see if there’s a new version, and you can turn that off.": "Não manda nada sobre você para ninguém. Só se conecta uma vez por semana, para ver se há uma versão nova, e dá para desligar.",
  "Bring back my pet": "Trazer o pet",
  "Free for personal and noncommercial sites. You can’t sell it or use it commercially.": "Grátis para sites pessoais e não comerciais. Não é permitido vender nem usar para fins comerciais.",
  "Read the license": "Ler a licença",

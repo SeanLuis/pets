@@ -47,9 +47,17 @@ Privacy
 It knows that you are typing, not what you type. It looks at the names of your files,
 never at what's inside, and only in Desktop, Documents, Downloads and the trash.
 It knows that you copied something, not what, and that the microphone is in use, but it
-never listens. It stores none of that and doesn't connect to the internet.
+never listens. It stores none of that and sends nothing about you.
+It goes online only once a week, to read the number of the latest version from the
+project's website. Turn it off in the settings: "Tell me about new versions".
 macOS may ask whether to give it access to those folders. If you say no, the pet works
 just the same and only stops reacting to files.
+
+Update
+When there is a new version, a dot appears next to the paw and its menu says so.
+Download it, quit the old one (Paw > Quit) and drag the new one to Applications. macOS
+will ask you to allow it again.
+Your pet and your settings are kept.
 
 Uninstall
 Paw > Quit, then move the app to the Trash.

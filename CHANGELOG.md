@@ -6,6 +6,12 @@
 
 The apps aren't signed, so macOS and Windows warn you the first time. Each .zip explains what to do, and there is more help in [Troubleshooting](https://github.com/SeanLuis/pets#troubleshooting).
 
+**What's new in 8.3**
+
+- Your pet tells you when there is a new version: you'll see it in the paw menu and in the settings, with a button that takes you to the download. It checks once a week and never installs anything by itself. Turn it off in the settings with "Tell me about new versions".
+- For that check, the apps now read one small file from the project's website. They send nothing about you.
+- If you have 8.2 or older, download this version by hand. From here on, the app will let you know.
+
 **What's new in 8.2**
 
 - Game mode: your pet steps aside by itself when a game, a movie or some slides fill the screen, gives you the arrow back, and returns when you leave. It's on by default.

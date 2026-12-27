@@ -6,4 +6,4 @@ for A in ${1:-x86_64 aarch64}; do D=obj/win-$A; mkdir -p $D; C="$Z cc -target $A
   for f in $Q/quickjs.c $Q/libregexp.c $Q/libunicode.c $Q/dtoa.c $P/source/*.c; do o=$D/$(basename $f .c).o; [ $o -nt $f ] || $C -c $f -o $o; done
   $C -c common/core.c -o $D/core.o; $C -c windows/main.c -o $D/main.o; $C -c obj/data.c -o $D/data.o; (cd windows; $Z rc /:target ${A/x86_64/x64} /fo ../$D/resources.res resources.rc)
   N="Pet Cursor.exe"; [ $A = aarch64 ] && N="Pet Cursor ARM.exe"
-  $C -s -municode -Wl,--subsystem,windows $D/*.o $D/resources.res -lgdi32 -luser32 -lshell32 -lole32 -ladvapi32 -lwinmm -o "out/$N"; ls -la "out/$N"; done; rm -f out/*.pdb
+  $C -s -municode -Wl,--subsystem,windows $D/*.o $D/resources.res -lgdi32 -luser32 -lshell32 -lole32 -ladvapi32 -lwinmm -lwinhttp -o "out/$N"; ls -la "out/$N"; done; rm -f out/*.pdb

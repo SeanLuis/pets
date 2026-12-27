@@ -53,7 +53,14 @@ Privacy
 It knows that you are typing, not what you type. It looks at the names of your files,
 never at what's inside, and only in Desktop, Documents, Downloads and the trash.
 It knows that you copied something, not what, and that the microphone is in use, but it
-never listens. It stores none of that and doesn't connect to the internet.
+never listens. It stores none of that and sends nothing about you.
+It goes online only once a week, to read the number of the latest version from the
+project's website. Turn it off in the settings: "Tell me about new versions".
+
+Update
+When there is a new version, you get a notice, and the paw menu (on GNOME) or the settings
+window says so. Download it and run   bash install.sh   again.
+Your pet and your settings are kept.
 
 Uninstall
 bash install.sh --remove

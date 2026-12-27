@@ -1,4 +1,6 @@
 {
+ "From version 8.3, the app checks once a week and tells you in its menu and its settings. It never installs anything by itself. To update, quit it, download the new version here and put it in place of the old one; on Linux, run the installer again. Your pet and its progress are kept, and your computer may ask you to allow the app again.": "Desde la versión 8.3, la app lo revisa una vez por semana y te avisa en su menú y en sus ajustes. Nunca instala nada por su cuenta. Para actualizar, ciérrala, descarga aquí la versión nueva y ponla en lugar de la anterior; en Linux, vuelve a ejecutar el instalador. Tu mascota y su progreso se conservan, y puede que tu computadora te pida permitir la app otra vez.",
+ "How do I know if there’s a new version?": "¿Cómo sé si hay una versión nueva?",
  "Thirty-one animated pets that replace your mouse arrow, grow up with you and react to what you do on your computer. For Mac, Windows, Linux and web pages.": "Treinta y una mascotas animadas que reemplazan la flecha del mouse, crecen contigo y reaccionan a lo que haces en tu computadora. Para Mac, Windows, Linux y páginas web.",
  "Sections": "Secciones",
  "Play": "Jugar",
@@ -268,7 +270,7 @@
  "If you choose the chameleon, the color of three tiny points on the screen around it. On Mac it uses the open app’s icon instead.": "Si eliges el camaleón, el color de tres puntitos de la pantalla a su alrededor. En Mac usa el del ícono de la app abierta.",
  "It doesn’t read or save what you type.": "No lee ni guarda lo que escribes.",
  "It doesn’t open your files or look at what you copy.": "No abre tus archivos ni mira lo que copias.",
- "It doesn’t connect to the internet or send data to anyone.": "No se conecta a internet ni manda datos a nadie.",
+ "It doesn’t send anything about you to anyone. It only goes online once a week, to see if there’s a new version, and you can turn that off.": "No manda nada sobre ti a nadie. Solo se conecta una vez por semana, para ver si hay una versión nueva, y puedes apagarlo.",
  "Bring back my pet": "Traer a la mascota",
  "Free for personal and noncommercial sites. You can’t sell it or use it commercially.": "Gratis para sitios personales y no comerciales. No se puede vender ni usar con fines comerciales.",
  "Read the license": "Leer la licencia",

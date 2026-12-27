@@ -11,7 +11,7 @@ typedef uint32_t UInt32; typedef int32_t OSStatus; typedef uint32_t OSType; type
 @class NSURL, NSString, NSArray, NSDictionary, NSMenu, NSImage, NSNotification, NSError, NSApplication, WKUserContentController, WKScriptMessage, WKWebView, NSEvent;
 @interface NSString : NSObject
 + (instancetype)stringWithFormat:(NSString *)f, ... __attribute__((format(__NSString__, 1, 2)));
-- (BOOL)isEqualToString:(NSString *)s; - (BOOL)hasSuffix:(NSString *)s; - (NSString *)stringByDeletingLastPathComponent; - (NSString *)lastPathComponent; - (const char *)UTF8String;
+- (BOOL)isEqualToString:(NSString *)s; - (NSInteger)compare:(NSString *)s options:(NSUInteger)o; - (double)doubleValue; - (BOOL)hasSuffix:(NSString *)s; - (NSString *)stringByDeletingLastPathComponent; - (NSString *)lastPathComponent; - (const char *)UTF8String;
 @end
 NSString *NSHomeDirectory(void);
 @interface NSSimpleCString : NSString { char *bytes; int numBytes; } @end
@@ -28,7 +28,7 @@ NSString *NSHomeDirectory(void);
 - (id)objectForKey:(id)k;
 @end
 @interface NSURL : NSObject
-- (NSURL *)URLByDeletingLastPathComponent;
++ (NSURL *)URLWithString:(NSString *)s; - (NSURL *)URLByDeletingLastPathComponent;
 @end
 @interface NSBundle : NSObject
 + (NSBundle *)mainBundle; + (NSBundle *)bundleWithURL:(NSURL *)u; - (NSDictionary *)infoDictionary; - (NSURL *)URLForResource:(NSString *)n withExtension:(NSString *)e;
@@ -47,6 +47,25 @@ NSString *NSHomeDirectory(void);
 @end
 @interface NSObject (KVC)
 - (void)setValue:(id)v forKey:(NSString *)k;
+@end
+@interface NSData : NSObject
+- (NSUInteger)length; - (void)getBytes:(void *)b length:(NSUInteger)n;
+@end
+@interface NSMutableURLRequest : NSObject
++ (instancetype)requestWithURL:(NSURL *)u; - (void)setValue:(NSString *)v forHTTPHeaderField:(NSString *)k; - (void)setTimeoutInterval:(NSTimeInterval)t;
+@end
+@interface NSURLResponse : NSObject @end
+@interface NSHTTPURLResponse : NSURLResponse
+- (NSInteger)statusCode;
+@end
+@interface NSURLSessionConfiguration : NSObject
++ (NSURLSessionConfiguration *)ephemeralSessionConfiguration;
+@end
+@interface NSURLSessionDataTask : NSObject
+- (void)resume;
+@end
+@interface NSURLSession : NSObject
++ (NSURLSession *)sessionWithConfiguration:(NSURLSessionConfiguration *)c; - (NSURLSessionDataTask *)dataTaskWithRequest:(NSMutableURLRequest *)r completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))h; - (void)finishTasksAndInvalidate;
 @end
 Class NSClassFromString(NSString *n);
 @interface NSColor : NSObject
@@ -82,13 +101,13 @@ Class NSClassFromString(NSString *n);
 + (id)graphicsContextWithBitmapImageRep:(id)r; + (void)saveGraphicsState; + (void)restoreGraphicsState; + (void)setCurrentContext:(id)c;
 @end
 @interface NSWorkspace : NSObject
-+ (NSWorkspace *)sharedWorkspace; - (NSNotificationCenter *)notificationCenter; - (NSRunningApplication *)frontmostApplication;
++ (NSWorkspace *)sharedWorkspace; - (NSNotificationCenter *)notificationCenter; - (NSRunningApplication *)frontmostApplication; - (BOOL)openURL:(NSURL *)u;
 @end
 @interface NSPasteboard : NSObject
 + (NSPasteboard *)generalPasteboard; - (NSInteger)changeCount;
 @end
 @interface NSButton : NSView
-- (void)setImage:(NSImage *)i; - (void)setTitle:(NSString *)t;
+- (void)setImage:(NSImage *)i; - (void)setTitle:(NSString *)t; - (void)setImagePosition:(NSUInteger)p;
 @end
 @interface NSStatusBarButton : NSButton
 - (void)setAppearsDisabled:(BOOL)b;

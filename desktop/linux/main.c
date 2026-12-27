@@ -78,8 +78,21 @@ static void startAtLogin(int si) {
   if (!si) { unlink(startup); return; } char exe[1024]; ssize_t k = readlink("/proc/self/exe", exe, sizeof exe - 1); if (k < 1) return; exe[k] = 0; char c[1100]; snprintf(c, sizeof c, "%s", startup); char *b = strrchr(c, '/'); if (b) { *b = 0; mkdir(c, 0755); }
   FILE *f = fopen(startup, "w"); if (!f) return; fprintf(f, "[Desktop Entry]\nType=Application\nName=Pet Cursor\nExec=\"%s\" --silent\nX-GNOME-Autostart-enabled=true\n", exe); fclose(f);
 }
+/* ── new versions: reads one line from the project's website, with curl or wget, whichever is there ── */
+static int answer = -1; static char said[64]; static int nsaid;
+static void ask_latest(void) {
+  int p[2]; if (answer >= 0 || pipe2(p, O_CLOEXEC)) return; const char *e = getenv("PET_UPDATE_URL"), *u = e ? e : UPDATE_URL; pid_t h = fork(); if (h < 0) { close(p[0]); close(p[1]); return; }
+  if (!h) { int nul = open("/dev/null", O_RDWR); dup2(nul, 0); dup2(p[1], 1); dup2(nul, 2); execlp("curl", "curl", "-fsSL", "-m", "20", "-A", "PetCursor", u, (char *)NULL); execlp("wget", "wget", "-qO-", "-T", "20", "-t", "1", "-U", "PetCursor", u, (char *)NULL); _exit(0); }
+  close(p[1]); fcntl(p[0], F_SETFL, O_NONBLOCK); answer = p[0]; nsaid = 0;
+}
+static void listens(void) { /* the answer arrives a bit later: it's read without waiting */
+  if (answer < 0) return; char b[256]; ssize_t n; while ((n = read(answer, b, sizeof b)) > 0) for (ssize_t i = 0; i < n && nsaid < 63; i++) said[nsaid++] = b[i]; if (n < 0 && (errno == EAGAIN || errno == EINTR)) return;
+  close(answer); answer = -1; said[nsaid] = 0; if (nsaid) core_app_text("latest", said);
+}
+static void get_update(void) { if (fork()) return; int nul = open("/dev/null", O_RDWR); dup2(nul, 1); dup2(nul, 2); execlp("xdg-open", "xdg-open", UPDATE_PAGE, (char *)NULL); execlp("gio", "gio", "open", UPDATE_PAGE, (char *)NULL); _exit(0); }
+static void new_version(const char *v) { char t[80]; snprintf(t, sizeof t, "Pet Cursor %s is available", v); system_log(t); if (fork()) return; int nul = open("/dev/null", O_RDWR); dup2(nul, 1); dup2(nul, 2); execlp("notify-send", "notify-send", "-a", "Pet Cursor", t, "Open Pet Cursor from your app menu to get it.", (char *)NULL); _exit(0); }
 static void closes(void) { if (opened) { t_mine = clock_ms(); p_XUnmapWindow(d, va); opened = 0; core_app("close", 0, NULL); } }
-void system_action(const char *c) { if (!strcmp(c, "restBreak")) restBreak(); else if (!strcmp(c, "nap")) nap(); else if (!strcmp(c, "quit")) outside = 1; else if (!strcmp(c, "close")) closes(); else if (!strncmp(c, "startAtLogin", 12)) startAtLogin(c[12] == '1'); else if (!strncmp(c, "hideArrow", 9)) arrange(); }
+void system_action(const char *c) { if (!strcmp(c, "restBreak")) restBreak(); else if (!strcmp(c, "nap")) nap(); else if (!strcmp(c, "quit")) outside = 1; else if (!strcmp(c, "close")) closes(); else if (!strcmp(c, "checkUpdate")) ask_latest(); else if (!strcmp(c, "getUpdate")) get_update(); else if (!strncmp(c, "newVersion", 10)) new_version(c + 10); else if (!strncmp(c, "startAtLogin", 12)) startAtLogin(c[12] == '1'); else if (!strncmp(c, "hideArrow", 9)) arrange(); }
 
 /* ── screens ── */
 static void screen(int x, int y, int force) {
@@ -223,7 +236,7 @@ int main(int argc, char **argv) {
       } else if (e.xany.window == root && e.type != GenericEvent) screen(ux, uy, 1);
     }
     double t = clock_ms(); if (t < prox && !(asks && prox - t > 17)) { struct pollfd p[2] = { { .fd = ConnectionNumber(d), .events = POLLIN }, { .fd = ino, .events = POLLIN } }; int q = (int)ceil(prox - t); poll(p, ino >= 0 ? 2 : 1, q < 1 ? 1 : q); if (p[1].revents) files(); continue; }
-    { static double lk; if (t > lk) { lk = t + 500; look_around(); } } files(); if (t > pollTick) { pollTick = t + 1500; every_tick(); } if (t_empty && t > t_empty) { t_empty = 0; int n = entries(vig[3].route); if (!n) event("emptyTrash"); }
+    { static double lk; if (t > lk) { lk = t + 500; look_around(); } } listens(); files(); if (t > pollTick) { pollTick = t + 1500; every_tick(); } if (t_empty && t > t_empty) { t_empty = 0; int n = entries(vig[3].route); if (!n) event("emptyTrash"); }
     asks = 0; p_XQueryPointer(d, root, &w1, &w2, &x, &y, &wx, &wy, &ms); if (x != ux || y != uy) { screen(x, y, 0); ux = x; uy = y; double q[2] = { x - mx0, y - my0 }; core_app("move", 2, q); }
     { static int lost; if (held && !(ms & (ControlMask | Mod1Mask | Mod4Mask))) { if (++lost > 30) held = lost = 0; } else lost = 0; } /* the same for Ctrl and Alt */
     if (low && !(ms & (Button1Mask | Button2Mask | Button3Mask))) { low = 0; core_app("pointerUp", 0, NULL); } /* in case the release event got lost */

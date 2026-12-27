@@ -14,6 +14,7 @@
 #include <objbase.h>
 #include <mmdeviceapi.h>
 #include <audiopolicy.h>
+#include <winhttp.h>
 #include <time.h>
 #include <math.h>
 #include <stdio.h>
@@ -25,8 +26,9 @@
 #define NOTICE_TRAY (WM_APP + 1)
 #define OPEN_SETTINGS (WM_APP + 2)
 #define STEP (WM_APP + 3)
+#define LATEST (WM_APP + 4)
 #define CLASS L"PetCursorMain"
-enum { M_SETTINGS = 1, M_PAUSE, M_QUIT, M_QUIRK, M_BALL, M_EAT, M_CUDDLES, M_TRICK, M_QUIET, M_NAP, M_PET = 100 };
+enum { M_SETTINGS = 1, M_PAUSE, M_QUIT, M_QUIRK, M_BALL, M_EAT, M_CUDDLES, M_TRICK, M_QUIET, M_NAP, M_UPDATE, M_PET = 100 };
 static const wchar_t *NAMES[] = { L"Capybara", L"Caramel dog", L"Axolotl", L"Cat", L"Rabbit", L"Fox", L"Panda", L"Raccoon", L"Sheep", L"Dragon", L"Penguin", L"Duck", L"Koala", L"Hedgehog", L"Turtle", L"Alpaca", L"Tiger", L"Unicorn", L"Frog", L"Hamster", L"Kangaroo", L"Otter", L"Sloth", L"Toucan", L"Anteater", L"Marmoset", L"Armadillo", L"Jaguar", L"Chameleon", L"Octopus", L"Dinosaur" };
 #define NMAS ((int)(sizeof NAMES / sizeof *NAMES))
 
@@ -75,8 +77,18 @@ static void settle(void) { int p = resting || (away && !ignored); if (p == pause
 static void restBreak(void) { t_nap = 0; if (paused) { resting = 0; ignored = away; } else resting = 1; settle(); }
 static void nap(void) { const char *s = getenv("PET_NAP"); t_nap = time(NULL) + (s ? atoi(s) : 3600); resting = 1; settle(); }
 static void look_around(void) { static int seen; if (t_nap && time(NULL) >= t_nap) t_nap = resting = 0; seen = core_number("gameMode") && full_screen() ? seen + 1 : 0; if (!seen) ignored = 0; away = seen > 1; settle(); } /* twice in a row, so a passing window doesn't count */
+/* ── new versions: reads one line from the project's website ── */
+static DWORD WINAPI ask_latest(void *p) {
+  (void)p; const char *e = getenv("PET_UPDATE_URL"); wchar_t u[400], host[200], route[200]; width8(e ? e : UPDATE_URL, u, 400); URL_COMPONENTS c = { .dwStructSize = sizeof c }; c.lpszHostName = host; c.dwHostNameLength = 200; c.lpszUrlPath = route; c.dwUrlPathLength = 200; if (!WinHttpCrackUrl(u, 0, 0, &c)) return 0;
+  HINTERNET s = WinHttpOpen(L"PetCursor", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, NULL, NULL, 0), h = NULL, r = NULL; if (!s) s = WinHttpOpen(L"PetCursor", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, NULL, NULL, 0); if (!s) return 0; WinHttpSetTimeouts(s, 15000, 15000, 15000, 15000); char *b = calloc(1, 64); DWORD code = 0, z = sizeof code, n = 0, k;
+  if ((h = WinHttpConnect(s, host, c.nPort, 0)) && (r = WinHttpOpenRequest(h, L"GET", route, NULL, NULL, NULL, c.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0)) && WinHttpSendRequest(r, NULL, 0, NULL, 0, 0, 0) && WinHttpReceiveResponse(r, NULL) && WinHttpQueryHeaders(r, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, NULL, &code, &z, NULL) && code == 200)
+    while (b && n < 63 && WinHttpReadData(r, b + n, 63 - n, &k) && k) n += k;
+  if (r) WinHttpCloseHandle(r); if (h) WinHttpCloseHandle(h); WinHttpCloseHandle(s); if (!b || !n || !PostMessageW(guide, LATEST, 0, (LPARAM)b)) free(b); return 0;
+}
+static void get_update(void) { wchar_t w[200]; width8(UPDATE_PAGE, w, 200); ShellExecuteW(NULL, L"open", w, NULL, NULL, SW_SHOWNORMAL); }
+static void new_version(const char *v) { NOTIFYICONDATAW n = { .cbSize = sizeof n }; wchar_t w[40]; width8(v, w, 40); n.hWnd = guide; n.uID = 1; n.uFlags = NIF_INFO; n.dwInfoFlags = NIIF_INFO | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME; wsprintfW(n.szInfoTitle, L"Pet Cursor %s is available", w); lstrcpyW(n.szInfo, L"Click here to get it."); Shell_NotifyIconW(NIM_MODIFY, &n); system_log("new version notice"); }
 static void closes(void) { if (opened) { t_mine = clock_ms(); ShowWindow(va, SW_HIDE); opened = 0; core_app("close", 0, NULL); } }
-void system_action(const char *c) { if (!strcmp(c, "restBreak")) restBreak(); else if (!strcmp(c, "nap")) nap(); else if (!strcmp(c, "quit")) outside = 1; else if (!strcmp(c, "close")) closes(); else if (!strncmp(c, "startAtLogin", 12)) startAtLogin(c[12] == '1'); else if (!strncmp(c, "hideArrow", 9)) arrange(); }
+void system_action(const char *c) { if (!strcmp(c, "restBreak")) restBreak(); else if (!strcmp(c, "nap")) nap(); else if (!strcmp(c, "quit")) outside = 1; else if (!strcmp(c, "close")) closes(); else if (!strcmp(c, "checkUpdate")) { HANDLE h = CreateThread(NULL, 0, ask_latest, NULL, 0, NULL); if (h) CloseHandle(h); } else if (!strcmp(c, "getUpdate")) get_update(); else if (!strncmp(c, "newVersion", 10)) new_version(c + 10); else if (!strncmp(c, "startAtLogin", 12)) startAtLogin(c[12] == '1'); else if (!strncmp(c, "hideArrow", 9)) arrange(); }
 
 /* ── screens ── */
 static double scale_of(HMONITOR m) { UINT x = 96, y = 96; if (dpi_mon && dpi_mon(m, 0, &x, &y) == 0) return x / 96.; HDC h = GetDC(NULL); x = GetDeviceCaps(h, LOGPIXELSX); ReleaseDC(NULL, h); return x / 96.; }
@@ -186,7 +198,7 @@ static LRESULT CALLBACK proc_settings(HWND v, UINT m, WPARAM w, LPARAM l) {
 }
 
 static void menu(void) {
-  HMENU h = CreatePopupMenu(), s = CreatePopupMenu(); for (int i = 0; i < NMAS; i++) AppendMenuW(s, MF_STRING, M_PET + i, NAMES[i]); { wchar_t w[100]; title(w, 100); AppendMenuW(h, MF_STRING | MF_GRAYED, 0, w); AppendMenuW(h, MF_SEPARATOR, 0, NULL); } AppendMenuW(h, MF_STRING, M_SETTINGS, L"Choose pet and settings…"); AppendMenuW(h, MF_POPUP, (UINT_PTR)s, L"Change pet"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_QUIRK, L"Do its quirk"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_TRICK, L"Do a trick"); AppendMenuW(h, MF_SEPARATOR, 0, NULL); { int g = MF_STRING | (paused ? MF_GRAYED : 0); AppendMenuW(h, g, M_BALL, L"Throw the ball"); AppendMenuW(h, g, M_EAT, L"Give it a treat"); AppendMenuW(h, g, M_CUDDLES, L"Cuddle it"); } AppendMenuW(h, MF_SEPARATOR, 0, NULL); AppendMenuW(h, MF_STRING | (core_number("quiet") ? MF_CHECKED : 0), M_QUIET, L"Quiet mode"); AppendMenuW(h, MF_STRING, M_PAUSE, paused ? L"Bring it back\tCtrl+Alt+M" : L"Send it to rest\tCtrl+Alt+M"); if (!paused) AppendMenuW(h, MF_STRING, M_NAP, L"Nap for 1 hour"); AppendMenuW(h, MF_STRING, M_QUIT, L"Quit"); SetMenuDefaultItem(h, M_SETTINGS, FALSE);
+  HMENU h = CreatePopupMenu(), s = CreatePopupMenu(); for (int i = 0; i < NMAS; i++) AppendMenuW(s, MF_STRING, M_PET + i, NAMES[i]); { wchar_t w[100]; title(w, 100); AppendMenuW(h, MF_STRING | MF_GRAYED, 0, w); char v[32]; core_text("newVersion", v, sizeof v); if (*v) { wchar_t q[32]; width8(v, q, 32); wsprintfW(w, L"Get version %s…", q); AppendMenuW(h, MF_STRING, M_UPDATE, w); } AppendMenuW(h, MF_SEPARATOR, 0, NULL); } AppendMenuW(h, MF_STRING, M_SETTINGS, L"Choose pet and settings…"); AppendMenuW(h, MF_POPUP, (UINT_PTR)s, L"Change pet"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_QUIRK, L"Do its quirk"); AppendMenuW(h, MF_STRING | (paused ? MF_GRAYED : 0), M_TRICK, L"Do a trick"); AppendMenuW(h, MF_SEPARATOR, 0, NULL); { int g = MF_STRING | (paused ? MF_GRAYED : 0); AppendMenuW(h, g, M_BALL, L"Throw the ball"); AppendMenuW(h, g, M_EAT, L"Give it a treat"); AppendMenuW(h, g, M_CUDDLES, L"Cuddle it"); } AppendMenuW(h, MF_SEPARATOR, 0, NULL); AppendMenuW(h, MF_STRING | (core_number("quiet") ? MF_CHECKED : 0), M_QUIET, L"Quiet mode"); AppendMenuW(h, MF_STRING, M_PAUSE, paused ? L"Bring it back\tCtrl+Alt+M" : L"Send it to rest\tCtrl+Alt+M"); if (!paused) AppendMenuW(h, MF_STRING, M_NAP, L"Nap for 1 hour"); AppendMenuW(h, MF_STRING, M_QUIT, L"Quit"); SetMenuDefaultItem(h, M_SETTINGS, FALSE);
   POINT p; GetCursorPos(&p); SetForegroundWindow(guide); TrackPopupMenu(h, TPM_RIGHTBUTTON, p.x, p.y, 0, guide, NULL); PostMessageW(guide, WM_NULL, 0, 0); DestroyMenu(h);
 }
 static void raw(HRAWINPUT h) { /* mouse only: clicks and wheel, even when the app isn't in front */
@@ -197,9 +209,9 @@ static void raw(HRAWINPUT h) { /* mouse only: clicks and wheel, even when the ap
 static LRESULT CALLBACK proc_guide(HWND v, UINT m, WPARAM w, LPARAM l) {
   if (m == TASKBAR && TASKBAR) { tray(NIM_ADD); return 0; } /* Explorer restarted */
   switch (m) {
-    case WM_INPUT: raw((HRAWINPUT)l); break; case STEP: event(NOTICES[w < 7 ? w : 0]); return 0; case WM_CLIPBOARDUPDATE: { static double u; double t = clock_ms(); if (t - u > 400) event(t - t_short < 900 ? "cut" : "copy"); u = t; t_short = -1e9; return 0; } case OPEN_SETTINGS: opens(); return 0; case WM_HOTKEY: restBreak(); return 0;
-    case NOTICE_TRAY: if (LOWORD(l) == WM_LBUTTONUP) opens(); else if (LOWORD(l) == WM_RBUTTONUP || LOWORD(l) == WM_CONTEXTMENU) menu(); return 0;
-    case WM_COMMAND: { int k = LOWORD(w); if (k == M_SETTINGS) opens(); else if (k == M_PAUSE) restBreak(); else if (k == M_NAP) nap(); else if (k == M_QUIET) { double q = !core_number("quiet"); core_app("setQuiet", 1, &q); } else if (k == M_QUIT) outside = 1; else if (k == M_QUIRK) core_app_text("play", "quirk"); else if (k == M_BALL) core_app_text("play", "ball"); else if (k == M_EAT) core_app_text("play", "eat"); else if (k == M_CUDDLES) core_app_text("play", "cuddles"); else if (k == M_TRICK) core_app_text("play", "trick"); else if (k >= M_PET && k < M_PET + NMAS) { double i = k - M_PET; core_app("choose", 1, &i); } return 0; }
+    case WM_INPUT: raw((HRAWINPUT)l); break; case STEP: event(NOTICES[w < 7 ? w : 0]); return 0; case LATEST: core_app_text("latest", (char *)l); free((char *)l); return 0; case WM_CLIPBOARDUPDATE: { static double u; double t = clock_ms(); if (t - u > 400) event(t - t_short < 900 ? "cut" : "copy"); u = t; t_short = -1e9; return 0; } case OPEN_SETTINGS: opens(); return 0; case WM_HOTKEY: restBreak(); return 0;
+    case NOTICE_TRAY: if (LOWORD(l) == WM_LBUTTONUP) opens(); else if (LOWORD(l) == NIN_BALLOONUSERCLICK) get_update(); else if (LOWORD(l) == WM_RBUTTONUP || LOWORD(l) == WM_CONTEXTMENU) menu(); return 0;
+    case WM_COMMAND: { int k = LOWORD(w); if (k == M_SETTINGS) opens(); else if (k == M_PAUSE) restBreak(); else if (k == M_NAP) nap(); else if (k == M_UPDATE) get_update(); else if (k == M_QUIET) { double q = !core_number("quiet"); core_app("setQuiet", 1, &q); } else if (k == M_QUIT) outside = 1; else if (k == M_QUIRK) core_app_text("play", "quirk"); else if (k == M_BALL) core_app_text("play", "ball"); else if (k == M_EAT) core_app_text("play", "eat"); else if (k == M_CUDDLES) core_app_text("play", "cuddles"); else if (k == M_TRICK) core_app_text("play", "trick"); else if (k >= M_PET && k < M_PET + NMAS) { double i = k - M_PET; core_app("choose", 1, &i); } return 0; }
     case WM_DISPLAYCHANGE: case WM_SETTINGCHANGE: { POINT p; GetCursorPos(&p); screen(p, 1); break; } case WM_ENDSESSION: if (w) { arrow(1); outside = 1; } return 0; case WM_CLOSE: outside = 1; return 0;
   }
   return DefWindowProcW(v, m, w, l);

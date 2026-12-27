@@ -4,6 +4,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
+import Soup from 'gi://Soup?version=3.0';
 import St from 'gi://St';
 import cairo from 'cairo';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -15,6 +16,7 @@ import { Element, Canvas } from './canvas.js';
 import { createEngine } from './engine.js';
 import { Events } from './events.js';
 
+const UPDATE_URL = 'https://seanluis.github.io/pets/version.txt', UPDATE_PAGE = 'https://seanluis.github.io/pets/#getIt';
 const today = () => { const h = GLib.getenv('PET_TODAY'); return h ? new Date(h) : new Date(); };
 const copyOf = (c, cr, w, h) => { c._x.sup.flush(); cr.scale(w / c.width, h / c.height); cr.setSourceSurface(c._x.sup, 0, 0); cr.paint(); };
 const clockMs = () => GLib.get_monotonic_time() / 1000;
@@ -40,7 +42,7 @@ class Audio {
 
 export default class PetCursorExt extends Extension {
   enable() {
-    this.s = this.getSettings(); this.aj = { pet: 'capybara', color: 'chestnut', head: 'seasonal', clothes: 'seasonal', growUp: true, friend: '', growth: {}, name: '', size: 88, speed: 1, sound: false, volume: .7, rest: true, hideArrow: true, keystrokes: true, actions: true, breaks: false, gameMode: true, meeting: true, fade: true, quiet: false };
+    this.s = this.getSettings(); this.aj = { pet: 'capybara', color: 'chestnut', head: 'seasonal', clothes: 'seasonal', growUp: true, friend: '', growth: {}, name: '', size: 88, speed: 1, sound: false, volume: .7, rest: true, hideArrow: true, keystrokes: true, actions: true, breaks: false, gameMode: true, meeting: true, fade: true, quiet: false, updates: true, newest: '', checked: 0, told: '' };
     try { const g = JSON.parse(this.s.get_string('settings')); if (typeof g.clothes !== 'string') delete g.head; for (const k in this.aj) if (typeof g[k] === typeof this.aj[k] && g[k] !== null) this.aj[k] = g[k]; } catch { }
     this.mic = false; this.fade = 1; this.tTyped = -1e9; this.raf = []; this.times = []; this.ids = 1; this.clock = clockMs(); this.audio = new Audio(); this.canvases = []; const yo = this, audio = this.audio;
     this.env = {
@@ -53,12 +55,22 @@ export default class PetCursorExt extends Extension {
     if (!this.C.PETS[this.aj.friend] || this.aj.friend === this.aj.pet) this.aj.friend = ''; this.logDay(); const premiere = this.young.brandNew && this.young.days > 1; if (premiere) this.shownAge = this.young.before; this.tDay = today().getDate();
     this.k = St.ThemeContext.get_for_stage(global.stage).scale_factor; this.mc = this.C({ ...this.engine(), external: true }); this.E = this.mc.state; this.env.setTimeout(() => premiere ? this.celebrates() : this.store(), 2600);
     this.area = this.cape((cr, w, h) => { copyOf(this.mc.canvasEl, cr, w, h); }); this.frd = this.cape((cr, w, h) => { if (this.mc.friend) copyOf(this.mc.friend.canvasEl, cr, w, h); }); this.pel = this.cape((cr, w, h) => { const c = this.E.orb?.canvasEl; if (!c) return; c._x.sup.flush(); cr.scale(w / c.width, h / c.height); cr.setSourceSurface(c._x.sup, 0, 0); cr.paint(); }); this.clickDot = this.cape((cr, w, h) => this.paintDot(cr, w, h)); this.pw = [12, 12, 6, 1];
-    this.ears(); this.paused = this.resting = this.away = this.ignored = false; this.seenFull = 0; this.bot = this.napEnds = 0; this.mon = null; this.menu(); this.arrow(!this.aj.hideArrow);
-    Main.wm.addKeybinding('toggle-rest', this.s, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, Shell.ActionMode.ALL, () => this.restBreak()); this.watcher = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => { this.lookAround(); return GLib.SOURCE_CONTINUE; }); this.late(16);
+    this.ears(); this.paused = this.resting = this.away = this.ignored = false; this.seenFull = 0; this.bot = this.napEnds = 0; this.mon = null; this.askAt = Date.now() + (GLib.getenv('PET_DEBUG') ? 0 : 60000); this.menu(); this.arrow(!this.aj.hideArrow);
+    Main.wm.addKeybinding('toggle-rest', this.s, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, Shell.ActionMode.ALL, () => this.restBreak()); this.watcher = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => { this.lookAround(); this.updateTick(); return GLib.SOURCE_CONTINUE; }); this.late(16);
   }
   disable() {
-    this.su?.closes(); this.su = null; if (this.id) GLib.source_remove(this.id); this.id = 0; if (this.watcher) GLib.source_remove(this.watcher); this.watcher = 0; Main.wm.removeKeybinding('toggle-rest'); this.arrow(true); this.audio.closes(); this.mc?.destroy(); this.btn?.destroy(); this.area?.destroy(); this.frd?.destroy(); this.pel?.destroy(); this.clickDot?.destroy();
+    this.web?.abort(); this.web = null; this.su?.closes(); this.su = null; if (this.id) GLib.source_remove(this.id); this.id = 0; if (this.watcher) GLib.source_remove(this.watcher); this.watcher = 0; Main.wm.removeKeybinding('toggle-rest'); this.arrow(true); this.audio.closes(); this.mc?.destroy(); this.btn?.destroy(); this.area?.destroy(); this.frd?.destroy(); this.pel?.destroy(); this.clickDot?.destroy();
     for (const l of this.canvases ?? []) l._x.c?.$dispose(); this.mc = this.C = this.E = this.btn = this.area = this.frd = this.pel = this.clickDot = this.canvases = this.env = this.s = this.audio = this.raf = this.times = null;
+  }
+  /* New versions: once a week it reads a one-line file on the project's website that says which is the latest. It only tells you: nothing is downloaded or installed. */
+  latest() { const a = this.aj.newest.split('.'), b = this.metadata['version-name'].split('.'); if (this.aj.updates) for (let i = 0; i < 4; i++) { const d = (a[i] | 0) - (b[i] | 0); if (d) return d > 0 ? this.aj.newest : ''; } return ''; }
+  updateTick() {
+    if (!this.aj.updates || this.paused) return; const t = Date.now(), v = this.latest(); if (t >= this.askAt && Math.abs(t - this.aj.checked) > 7 * 864e5) { this.askAt = t + 36e5; this.askLatest(); } // with no connection, it tries again in an hour
+    if (v && v !== this.aj.told && !this.hush()) { this.aj.told = v; this.store(); Main.notify(`Pet Cursor ${v} is available`, 'Get it from the paw menu.'); } // said once per version, and never in a game or a meeting
+  }
+  askLatest() {
+    const s = this.web ??= new Soup.Session({ user_agent: 'PetCursor', timeout: 20 }), m = Soup.Message.new('GET', GLib.getenv('PET_UPDATE_URL') ?? UPDATE_URL);
+    s.send_and_read_async(m, GLib.PRIORITY_DEFAULT, null, (_, r) => { let v = ''; try { v = new TextDecoder().decode(s.send_and_read_finish(r).get_data()).trim(); } catch { } if (!this.s || m.get_status() !== Soup.Status.OK || !/^\d{1,4}(\.\d{1,4}){1,3}$/.test(v)) return; this.aj.newest = v; this.aj.checked = Date.now(); this.store(); this.puts(); });
   }
   hush() { return this.aj.quiet || this.aj.meeting && this.mic; } // quiet mode, or a meeting: the microphone is in use
   typed(r) { // see-through while the text being typed is under the pet
@@ -112,11 +124,11 @@ export default class PetCursorExt extends Extension {
   menu() {
     const b = this.btn = new PanelMenu.Button(0, 'Pet Cursor'); b.add_child(new St.Icon({ gicon: Gio.icon_new_for_string(this.path + '/paw-symbolic.svg'), style_class: 'system-status-icon' })); this.marks = [];
     const sub = (n, l, k, f) => { const m = new PopupMenu.PopupSubMenuMenuItem(n); b.menu.addMenuItem(m); for (const [id, t] of l) { const i = new PopupMenu.PopupMenuItem(t); i.connect('activate', () => f(id)); m.menu.addMenuItem(i); this.marks.push([i, k, id]); } return m; };
-    this.mTit = new PopupMenu.PopupMenuItem('', { reactive: false }); b.menu.addMenuItem(this.mTit); this.mPro = new PopupMenu.PopupMenuItem('', { reactive: false }); b.menu.addMenuItem(this.mPro); b.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+    this.mTit = new PopupMenu.PopupMenuItem('', { reactive: false }); b.menu.addMenuItem(this.mTit); this.mNew = new PopupMenu.PopupMenuItem(''); this.mNew.connect('activate', () => Gio.AppInfo.launch_default_for_uri(UPDATE_PAGE, global.create_app_launch_context(0, -1))); b.menu.addMenuItem(this.mNew); this.mPro = new PopupMenu.PopupMenuItem('', { reactive: false }); b.menu.addMenuItem(this.mPro); b.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
     const M = this.C.PETS; this.mPets = sub('Pet', Object.keys(M).map(k => [k, M[k].name]), 'pet', k => this.update({ pet: k })); this.mCol = new PopupMenu.PopupSubMenuMenuItem('Color'); b.menu.addMenuItem(this.mCol); this.mFrd = sub('Company', [['', 'Nobody'], ...Object.keys(M).map(k => [k, M[k].name])], 'friend', k => this.update({ friend: k })); const P = this.C.GARMENTS, isNew = n => { const m = new PopupMenu.PopupSubMenuMenuItem(n); b.menu.addMenuItem(m); return m; }; this.mHd = isNew('On its head'); this.mWear = isNew('Clothes'); this.mTru = isNew('Tricks'); this.garments = P;
     b.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem()); this.mMan = new PopupMenu.PopupMenuItem(''); this.mMan.connect('activate', () => this.mc.play('quirk')); b.menu.addMenuItem(this.mMan); for (const [n, c] of [['Throw the ball', 'ball'], ['Give it a treat', 'eat'], ['Cuddle it', 'cuddles']]) { const i = new PopupMenu.PopupMenuItem(n); i.connect('activate', () => this.paused || this.mc.play(c)); b.menu.addMenuItem(i); } b.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem()); const sett = isNew('Settings');
     const bar = (n, k, a, z) => { const i = new PopupMenu.PopupBaseMenuItem({ activate: false }), s = new Slider.Slider((this.aj[k] - a) / (z - a)); i.add_child(new St.Label({ text: n, y_align: Clutter.ActorAlign.CENTER, style: 'min-width:5.5em' })); s.x_expand = true; s.accessible_name = n; s.connect('notify::value', () => this.update({ [k]: a + s.value * (z - a) })); i.add_child(s); sett.menu.addMenuItem(i); }; bar('Size', 'size', 52, 160); bar('Speed', 'speed', .4, 2);
-    const si = (n, k) => { const i = new PopupMenu.PopupSwitchMenuItem(n, this.aj[k]); i.connect('toggled', (_, v) => this.update({ [k]: v })); sett.menu.addMenuItem(i); }; si('Grow up with me', 'growUp'); si('Hide the arrow', 'hideArrow'); si('React to what I do', 'actions'); si('Type with me', 'keystrokes'); si('Sleep when the mouse is still', 'rest'); si('Remind me to take breaks', 'breaks'); si('Sounds', 'sound'); si('Game mode: steps aside in full screen', 'gameMode'); si('Meeting mode: quiet while the microphone is in use', 'meeting'); si('See-through while I type', 'fade'); si('Quiet mode: it just follows you', 'quiet');
+    const si = (n, k) => { const i = new PopupMenu.PopupSwitchMenuItem(n, this.aj[k]); i.connect('toggled', (_, v) => this.update({ [k]: v })); sett.menu.addMenuItem(i); }; si('Grow up with me', 'growUp'); si('Hide the arrow', 'hideArrow'); si('React to what I do', 'actions'); si('Type with me', 'keystrokes'); si('Sleep when the mouse is still', 'rest'); si('Remind me to take breaks', 'breaks'); si('Sounds', 'sound'); si('Game mode: steps aside in full screen', 'gameMode'); si('Meeting mode: quiet while the microphone is in use', 'meeting'); si('See-through while I type', 'fade'); si('Quiet mode: it just follows you', 'quiet'); si('Tell me about new versions', 'updates');
     this.mPau = new PopupMenu.PopupMenuItem(''); this.mPau.connect('activate', () => this.restBreak()); b.menu.addMenuItem(this.mPau); this.mNap = new PopupMenu.PopupMenuItem('Nap for 1 hour'); this.mNap.connect('activate', () => this.nap()); b.menu.addMenuItem(this.mNap); Main.panel.addToStatusArea('pet-cursor', b); this.puts();
   }
   puts() { // marks what's selected
@@ -129,7 +141,7 @@ export default class PetCursorExt extends Extension {
       for (const [k, d] of this.C.TRICKS) putIn(this.mTru, null, k, this.C.CLIPS[k].n, q => this.paused || this.mc.play(q), c.tricks.includes(k) ? 0 : d);
     } for (const [i, k] of this.iHd) dot(i, k === 'seasonal' ? this.aj.head === k : this.aj.head !== 'seasonal' && w.head === k); for (const [i, k] of this.iWear) dot(i, k === 'seasonal' ? this.aj.clothes === k : this.aj.clothes !== 'seasonal' && (k === 'none' ? !w.clothes : w.clothes.split(' ').includes(k)));
     if (this.uc !== this.aj.pet) { this.uc = this.aj.pet; this.mCol.menu.removeAll(); this.cols = Object.entries(M.colors).map(([k, c]) => { const i = new PopupMenu.PopupMenuItem(c.n); i.connect('activate', () => this.update({ color: k })); this.mCol.menu.addMenuItem(i); return [i, k]; }); } for (const [i, k] of this.cols) i.setOrnament(k === this.aj.color ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
-    this.mCol.label.text = `Color: ${M.colors[this.aj.color].n.toLowerCase()}`; this.mMan.label.text = `Do its quirk: ${this.C.CLIPS[M.quirk].n.toLowerCase()}`; this.mPau.label.text = this.paused ? 'Bring it back (Ctrl+Alt+M)' : 'Send it to rest (Ctrl+Alt+M)'; this.mNap.visible = !this.paused;
+    this.mCol.label.text = `Color: ${M.colors[this.aj.color].n.toLowerCase()}`; this.mMan.label.text = `Do its quirk: ${this.C.CLIPS[M.quirk].n.toLowerCase()}`; this.mPau.label.text = this.paused ? 'Bring it back (Ctrl+Alt+M)' : 'Send it to rest (Ctrl+Alt+M)'; this.mNap.visible = !this.paused; const v = this.latest(); this.mNew.visible = !!v; this.mNew.label.text = `Get version ${v}…`;
   }
 
   late(ms) { if (this.id) GLib.source_remove(this.id); this.id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(1, Math.round(ms)), () => { this.id = 0; if (!this.paused && this.mc) { let r = 16; try { r = this.frame(); } catch (e) { logError(e, 'Pet Cursor'); r = 500; } this.late(r); } return GLib.SOURCE_REMOVE; }); }

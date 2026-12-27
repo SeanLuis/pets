@@ -1,6 +1,6 @@
 // Pet Cursor for Mac.
 // A transparent window on top of everything draws the pet; the real mouse is read from the system.
-// It knows that you type, but not what you type; it looks at file names, never at contents; and it never goes online.
+// It knows that you type, but not what you type; it looks at file names, never at contents; and it only goes online once a week, to read the number of the latest version.
 #ifndef NO_SDK
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
@@ -19,24 +19,25 @@
 #import <stdlib.h>
 #include "files.h"
 
-static NSString *const kSettings = @"settings";
+static NSString *const kSettings = @"settings", *const kNewest = @"newestVersion", *const kChecked = @"checkedForUpdates";
+static NSString *const kUpdateURL = @"https://seanluis.github.io/pets/version.txt", *const kUpdatePage = @"https://seanluis.github.io/pets/#getIt";
 
 @interface Pet : NSObject <NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler> {
   NSWindow *cape, *panel;
   WKWebView *scene, *settings;
   NSStatusItem *item;
-  NSMenuItem *pauseItem, *napItem, *titleItem, *quietItem;
+  NSMenuItem *pauseItem, *napItem, *titleItem, *quietItem, *updateItem;
   NSRect frameBox;
   NSPoint lastPt;
   double wheel;
-  BOOL list, paused, wantsHidden, hidden, gameMode, resting, away, ignored;
+  BOOL list, paused, wantsHidden, hidden, gameMode, resting, away, ignored, updates;
   int times;
   NSString *mode, *spots[4];
   id activity;
   uint32_t keystrokes;
   NSInteger copyCount;
   double tShort;
-  time_t napEnds;
+  time_t napEnds, askAt;
 }
 - (void)toggleRestPause;
 @end
@@ -52,7 +53,7 @@ static NSString *const kSettings = @"settings";
   WKWebViewConfiguration *c = [[WKWebViewConfiguration alloc] init];
   [[c userContentController] addScriptMessageHandler:self name:@"app"];
   NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSettings];
-  NSString *typeface = [NSString stringWithFormat:@"window.SETTINGS=%@;window.START_AT_LOGIN=%d;window.PAUSED=%d;", saved ? saved : @"null", [self loginItemState], paused];
+  NSString *typeface = [NSString stringWithFormat:@"window.SETTINGS=%@;window.START_AT_LOGIN=%d;window.PAUSED=%d;window.LATEST='%@';", saved ? saved : @"null", [self loginItemState], paused, [self latest]];
   WKUserScript *s = [[WKUserScript alloc] initWithSource:typeface injectionTime:0 forMainFrameOnly:YES];
   [[c userContentController] addUserScript:s];
   [c setMediaTypesRequiringUserActionForPlayback:0];
@@ -207,7 +208,7 @@ static BOOL allowInBackground(void) {
   if (![d isKindOfClass:[NSDictionary class]]) return;
   NSString *t = [d objectForKey:@"t"]; NSString *json = [d objectForKey:@"json"]; BOOL v = [[d objectForKey:@"v"] boolValue];
   NSString *title = [d objectForKey:@"title"]; if ([title isKindOfClass:[NSString class]]) [titleItem setTitle:title]; // "Luna: baby, day 3"
-  if ([d objectForKey:@"game"]) { gameMode = [[d objectForKey:@"game"] boolValue]; [quietItem setState:[[d objectForKey:@"quiet"] boolValue] ? 1 : 0]; }
+  if ([d objectForKey:@"game"]) { gameMode = [[d objectForKey:@"game"] boolValue]; [quietItem setState:[[d objectForKey:@"quiet"] boolValue] ? 1 : 0]; updates = [[d objectForKey:@"updates"] boolValue]; [self showUpdate]; }
   if ([t isEqualToString:@"list"]) { list = YES; wantsHidden = v; lastPt.x = -99999; [self heartbeat:nil]; [self arrow]; [self step:nil]; }
   else if ([t isEqualToString:@"update"] && json) [self js:[NSString stringWithFormat:@"app.update(%@)", json]];
   else if ([t isEqualToString:@"save"] && json) {
@@ -219,6 +220,7 @@ static BOOL allowInBackground(void) {
   else if ([t isEqualToString:@"startAtLogin"]) { int r = [self setLoginItem:v]; [settings evaluateJavaScript:[NSString stringWithFormat:@"window.startAtLogin&&startAtLogin(%d)", r] completionHandler:nil]; }
   else if ([t isEqualToString:@"restBreak"]) [self toggleRestPause];
   else if ([t isEqualToString:@"nap"]) [self nap:nil];
+  else if ([t isEqualToString:@"getUpdate"]) [self getUpdate:nil];
   else if ([t isEqualToString:@"close"]) [panel orderOut:nil];
 }
 
@@ -260,7 +262,36 @@ static BOOL allowInBackground(void) {
 - (void)lookAround { // twice in a row, so a passing window doesn't count
   if (napEnds && time(NULL) >= napEnds) { napEnds = 0; resting = NO; }
   static int seen; seen = gameMode && [self fullScreen] ? seen + 1 : 0; if (!seen) ignored = NO; away = seen > 1; [self settle];
+  if (updates && !paused && time(NULL) >= askAt) [self askLatest];
 }
+
+// ───── new versions ─────
+/* Once a week it reads a one-line file on the project's website that says which version is the latest. It only tells you: nothing is downloaded or installed. */
+- (NSString *)latest { // the newer version, or nothing
+  NSString *v = [[NSUserDefaults standardUserDefaults] stringForKey:kNewest], *mine = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
+  return updates && v && mine && [mine compare:v options:64] == -1 ? v : @""; // 64: compares the numbers, so 8.10 comes after 8.9
+}
+
+- (void)askLatest {
+  time_t now = time(NULL), last = (time_t)[[[NSUserDefaults standardUserDefaults] stringForKey:kChecked] doubleValue], week = 7 * 86400; if (last <= now && now - last < week) { askAt = last + week; return; }
+  askAt = now + 3600; // with no connection, it tries again in an hour
+  const char *e = getenv("PET_UPDATE_URL"); NSURL *u = [NSURL URLWithString:e ? [NSString stringWithFormat:@"%s", e] : kUpdateURL]; NSMutableURLRequest *q = [NSMutableURLRequest requestWithURL:u]; [q setValue:@"PetCursor" forHTTPHeaderField:@"User-Agent"]; [q setTimeoutInterval:20];
+  NSURLSession *s = [NSURLSession sessionWithConfiguration:[NSURLSessionConfiguration ephemeralSessionConfiguration]]; // no cookies, nothing kept
+  [[s dataTaskWithRequest:q completionHandler:^(NSData *d, NSURLResponse *r, NSError *x) {
+    char v[17] = ""; NSUInteger n = [d length]; if (!d || x || [(NSHTTPURLResponse *)r statusCode] != 200 || !n || n > 16) return; [d getBytes:v length:n]; v[strcspn(v, "\r\n")] = 0;
+    if (v[0] < '0' || v[0] > '9' || !strchr(v, '.') || v[strspn(v, "0123456789.")]) return; NSString *t = [[NSString stringWithFormat:@"%s", v] retain];
+    dispatch_async(dispatch_get_main_queue(), ^{ NSUserDefaults *k = [NSUserDefaults standardUserDefaults]; [k setObject:t forKey:kNewest]; [k setObject:[NSString stringWithFormat:@"%ld", (long)time(NULL)] forKey:kChecked]; [t release]; [self showUpdate]; });
+  }] resume];
+  [s finishTasksAndInvalidate];
+}
+
+- (void)showUpdate { // a dot next to the paw, a line in its menu and a button in the settings
+  NSString *v = [self latest]; BOOL any = ![v isEqualToString:@""];
+  if (any) [updateItem setTitle:[NSString stringWithFormat:@"Get version %@…", v]]; [updateItem setHidden:!any];
+  static BOOL dot; if (any != dot) { dot = any; [[item button] setImagePosition:any ? 2 : 1]; [[item button] setTitle:any ? @"•" : @""]; }
+  if (settings) [settings evaluateJavaScript:[NSString stringWithFormat:@"window.latest&&latest('%@')", v] completionHandler:nil];
+}
+- (void)getUpdate:(id)m { [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:kUpdatePage]]; }
 
 - (void)settle {
   BOOL p = resting || (away && !ignored); if (p == paused) return;
@@ -284,7 +315,7 @@ static BOOL allowInBackground(void) {
   NSArray *k = [NSArray arrayWithObjects:@"capybara", @"dog", @"axolotl", @"cat", @"rabbit", @"fox", @"panda", @"raccoon", @"sheep", @"dragon", @"penguin", @"duck", @"koala", @"hedgehog", @"turtle", @"alpaca", @"tiger", @"unicorn", @"frog", @"hamster", @"kangaroo", @"otter", @"sloth", @"toucan", @"anteater", @"marmoset", @"armadillo", @"jaguar", @"chameleon", @"octopus", @"dino", nil];
   NSArray *n = [NSArray arrayWithObjects:@"Capybara", @"Caramel dog", @"Axolotl", @"Cat", @"Rabbit", @"Fox", @"Panda", @"Raccoon", @"Sheep", @"Dragon", @"Penguin", @"Duck", @"Koala", @"Hedgehog", @"Turtle", @"Alpaca", @"Tiger", @"Unicorn", @"Frog", @"Hamster", @"Kangaroo", @"Otter", @"Sloth", @"Toucan", @"Anteater", @"Marmoset", @"Armadillo", @"Jaguar", @"Chameleon", @"Octopus", @"Dinosaur", nil];
   for (NSUInteger i = 0; i < [k count]; i++) [[self option:[n objectAtIndex:i] perform:@selector(choose:) keypress:@"" en:sub] setRepresentedObject:[k objectAtIndex:i]];
-  titleItem = [self option:@"Pet Cursor" perform:nil keypress:@"" en:m]; [m addItem:[NSMenuItem separatorItem]];
+  titleItem = [self option:@"Pet Cursor" perform:nil keypress:@"" en:m]; updateItem = [self option:@"" perform:@selector(getUpdate:) keypress:@"" en:m]; [updateItem setHidden:YES]; [m addItem:[NSMenuItem separatorItem]];
   [[self option:@"Change pet" perform:nil keypress:@"" en:m] setSubmenu:sub];
   [self option:@"Do its quirk" perform:@selector(quirk:) keypress:@"" en:m];
   [self option:@"Do a trick" perform:@selector(trick:) keypress:@"" en:m];
@@ -463,7 +494,7 @@ static void changes(ConstFSEventStreamRef s, void *yo, size_t n, void *routes, c
 
 // ───── app life cycle ─────
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
-  mode = @""; lastPt.x = -99999;
+  mode = @""; lastPt.x = -99999; askAt = time(NULL) + (getenv("PET_UPDATE_URL") ? 3 : 60);
   activity = [[[NSProcessInfo processInfo] beginActivityWithOptions:0x00EFFFFFull reason:@"Following the mouse"] retain]; // so macOS doesn't put it to sleep
   BOOL firstOne = [[NSUserDefaults standardUserDefaults] stringForKey:kSettings] == nil;
   [self createMenu]; [self createLayer]; [self watchMouse]; [self registerShortcut]; [self watchVolume]; [self watchActions];

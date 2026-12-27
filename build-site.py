@@ -87,6 +87,7 @@ shutil.rmtree(out, ignore_errors=True)
 shutil.copytree(os.path.join(root, 'site'), out, ignore=shutil.ignore_patterns('i18n', '*.html', '.DS_Store'))
 shutil.copy(os.path.join(root, 'pet-cursor.js'), out)
 open(os.path.join(out, '.nojekyll'), 'w').close()
+open(os.path.join(out, 'version.txt'), 'w').write(version + '\n')  # the apps read this once a week to know if there is a new version
 if not repo and os.path.isdir(os.path.join(root, 'downloads')):
     shutil.copytree(os.path.join(root, 'downloads'), os.path.join(out, 'downloads'))
 

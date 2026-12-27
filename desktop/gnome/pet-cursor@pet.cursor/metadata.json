@@ -4,5 +4,5 @@
   "description": "Turns your mouse arrow into an animated pet across the whole desktop.",
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "settings-schema": "org.gnome.shell.extensions.pet-cursor",
-  "version-name": "8.2"
+  "version-name": "8.3"
 }

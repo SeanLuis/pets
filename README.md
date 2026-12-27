@@ -42,6 +42,16 @@ No password needed: it installs only for your user. On GNOME it adds an extensio
 
 **Ctrl+Alt+M** (**Control+Option+Command+M** on Mac) hides the pet and gives you the arrow back. The same shortcut brings it back.
 
+## Updating
+
+From version 8.3, your pet tells you when there is a new version, in the paw menu and in the settings window. It never installs anything by itself. To update:
+
+1. Quit Pet Cursor from its menu or its settings.
+2. [Download](#download) the new version and put it in place of the old one. On Linux, run `bash install.sh` again.
+3. Open it. As the apps aren't signed, your system may ask you to allow it again.
+
+Your pet, its age and your settings are kept. To hear about new versions by email, click **Watch → Custom → Releases** at the top of this page.
+
 ## Staying out of your way
 
 - **Game mode** (on by default): when something fills the screen, your pet steps aside, stops reading the mouse and the keyboard, and gives you the arrow back. It returns by itself when you leave. On Windows and Linux this works with any full-screen window. On a Mac, where many people work in full screen, it also has to be a game or something that keeps the display awake, like a movie or some slides. The shortcut brings your pet back if you want it there anyway.
@@ -137,7 +147,7 @@ Every option is listed at the bottom of the [play page](https://seanluis.github.
 
 ## Privacy
 
-It knows that you are typing, not what you type. It looks at the names of your files, never at what's inside, and only in Desktop, Documents, Downloads and the trash. It knows whether the microphone is in use, and never listens. The apps don't connect to the internet. You can turn the reactions off in the settings.
+It knows that you are typing, not what you type. It looks at the names of your files, never at what's inside, and only in Desktop, Documents, Downloads and the trash. It knows whether the microphone is in use, and never listens. The apps go online only once a week, to read a [one-line file](https://seanluis.github.io/pets/version.txt) with the number of the latest version. They send nothing about you; GitHub, which hosts that file, sees your IP address, as with any website. Turn it off with **Tell me about new versions** in the settings. You can turn the reactions off in the settings.
 
 The chameleon needs to know the color of what's underneath. On a web page it reads that page's own styles. On Windows and Linux it looks at three dots of the screen around it, only while it is the chosen pet, and doesn't store them. On Mac it doesn't look at the screen: it uses the color of the open app's icon.
 

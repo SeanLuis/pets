@@ -30,13 +30,20 @@ globalThis.AudioContext = class {
 /*--ENGINE--*/
 {
 const C = PetCursor, M = C.PETS, esc = native.scaleOf, T = Math.PI * 2, win = native.system === 'windows';
-const aj = { pet: 'capybara', color: 'chestnut', head: 'orange', size: 88, speed: 1, sound: false, volume: .7, rest: true, hideArrow: true, keystrokes: true, actions: true, breaks: false, gameMode: true, meeting: true, fade: true, quiet: false, startAtLogin: false, name: '', clothes: 'seasonal', growUp: true, friend: '', growth: {} };
+const aj = { pet: 'capybara', color: 'chestnut', head: 'orange', size: 88, speed: 1, sound: false, volume: .7, rest: true, hideArrow: true, keystrokes: true, actions: true, breaks: false, gameMode: true, meeting: true, fade: true, quiet: false, updates: true, newest: '', checked: 0, told: '', startAtLogin: false, name: '', clothes: 'seasonal', growUp: true, friend: '', growth: {} };
 aj.head = 'seasonal'; C.zone = native.zone || ''; try { const g = JSON.parse(native.settings || '{}'); if (typeof g.clothes !== 'string') delete g.head; for (const k in aj) if (typeof g[k] === typeof aj[k] && g[k] !== null) aj[k] = g[k]; } catch (e) { }
 if (!M[aj.pet]) aj.pet = 'capybara'; if (!M[aj.pet].colors[aj.color]) aj.color = Object.keys(M[aj.pet].colors)[0];
 aj.size = Math.max(52, Math.min(160, aj.size)); aj.speed = Math.max(.4, Math.min(2, aj.speed));
 if (!M[aj.friend] || aj.friend === aj.pet) aj.friend = '';
 let kPant = esc; // scale of the screen the pet is on
 let mic = false; const hush = () => aj.quiet || (aj.meeting && mic); // quiet mode, or a meeting: the microphone is in use
+/* New versions: once a week it reads a one-line file on the project's website that says which is the latest. It only tells you: nothing is downloaded or installed. */
+const VERSION = '--VERSION--', newer = v => { const a = v.split('.'), b = VERSION.split('.'); for (let i = 0; i < 4; i++) { const d = (a[i] | 0) - (b[i] | 0); if (d) return d > 0; } return false; };
+const latest = () => aj.updates && newer(aj.newest) ? aj.newest : ''; let askAt = Date.now() + (native.debug ? 0 : 60000);
+function updateTick() {
+  if (!aj.updates) return; const t = Date.now(), v = latest(); if (t >= askAt && Math.abs(t - aj.checked) > 7 * 864e5) { askAt = t + 36e5; native.perform('checkUpdate'); } // with no connection, it tries again in an hour
+  if (v && v !== aj.told && !app.paused && !hush()) { aj.told = v; save(); native.perform('newVersion' + v); } // said once per version, and never in a game or a meeting
+}
 let tTyped = -1e9, fade = 1; const FADED = .28, typing = () => aj.fade && CLOCK - tTyped < 1500; // see-through while you type over text
 /* Growing up: the journal keeps the day each pet arrived and how many different days it has been around. */
 let young = null, youngF = null, shownAge = null; const today = () => globalThis.TODAY ? new Date(globalThis.TODAY) : new Date();
@@ -85,7 +92,7 @@ const outfit = () => C.dress({ pet: aj.pet, head: aj.head, clothes: aj.clothes, 
 function wearIt(k) { // one garment per spot: picking another for the same spot swaps it, clicking it again takes it off
   const p = outfit(); update({ head: p.head, clothes: C.putOn(p.clothes, k) }); acting('happy');
 }
-const SI = [['hideArrow', 'Hide the arrow', 'Only your pet stays, plus a small dot on the exact spot'], ['actions', 'React to what I do', 'Delete, copy, download, plug in, turn up the volume'], ['keystrokes', 'Type with me', 'It only counts how many keys you press, never which ones'], ['breaks', 'Remind me to take breaks', 'Every 50 minutes it brings you a coffee'], ['rest', 'Sleep when the mouse is still', 'It also plays by itself while it waits'], ['sound', 'Sounds', 'Soft meows, little footsteps and chimes'], ['gameMode', 'Game mode', 'It steps aside in full-screen games, movies and slides'], ['meeting', 'Meeting mode', 'It goes quiet while the microphone is in use'], ['fade', 'See-through while I type', 'So it never covers the text under it'], ['quiet', 'Quiet mode', 'It just follows you: no playing, sounds or reactions'], ['startAtLogin', win ? 'Open at startup' : 'Open at login', 'It will be ready when you turn on your computer']];
+const SI = [['hideArrow', 'Hide the arrow', 'Only your pet stays, plus a small dot on the exact spot'], ['actions', 'React to what I do', 'Delete, copy, download, plug in, turn up the volume'], ['keystrokes', 'Type with me', 'It only counts how many keys you press, never which ones'], ['breaks', 'Remind me to take breaks', 'Every 50 minutes it brings you a coffee'], ['rest', 'Sleep when the mouse is still', 'It also plays by itself while it waits'], ['sound', 'Sounds', 'Soft meows, little footsteps and chimes'], ['gameMode', 'Game mode', 'It steps aside in full-screen games, movies and slides'], ['meeting', 'Meeting mode', 'It goes quiet while the microphone is in use'], ['fade', 'See-through while I type', 'So it never covers the text under it'], ['quiet', 'Quiet mode', 'It just follows you: no playing, sounds or reactions'], ['updates', 'Tell me about new versions', 'It checks once a week. Nothing is installed by itself'], ['startAtLogin', win ? 'Open at startup' : 'Open at login', 'It will be ready when you turn on your computer']];
 const TX = 340; // width of the pet column
 function glyph(x, t, a, b, z, weight, c, al, max) { x.font = `${weight} ${z}px x`; if (max) while (x.measureText(t).width > max && z > 9) x.font = `${weight} ${z -= .5}px x`; x.fillStyle = c; x.textAlign = al || 'left'; x.textBaseline = 'middle'; x.fillText(t, a, b); }
 function textLines(x, t, z, weight, max) { x.font = `${weight} ${z}px x`; const o = ['']; for (const p of t.split(' ')) { const q = (o[o.length - 1] + ' ' + p).trim(); if (x.measureText(q).width > max && o[o.length - 1]) o.push(p); else o[o.length - 1] = q; } return o; }
@@ -127,12 +134,12 @@ function buildUI() {
     glyph(x, 'Its tricks', X, 416, 18, 800, col.ink); glyph(x, 'Click one to see it', X + 100, 417, 14, 600, col.sub, 'left', an - 100); const w = (an - 32) / 5; C.TRICKS.forEach(([k, d], i) => { const knows = young.tricks.includes(k), K = C.CLIPS[k]; card('t-' + k, X + i * (w + 8), 434, w, 116, K.n, 0, () => { if (knows) { acting(k); mc.play(k); } }, (a, b, c, e) => { x.save(); x.beginPath(); x.rect(a, b, c, e); x.clip(); x.translate(a + c / 2 - 3, b + e - (k === 'backflip' ? 6 : 12)); C.draw(x, yo({ clip: k, t: K.d * ({ paw: .5, spin: .4, kiss: .45, balance: .5, backflip: .42 }[k] || .5), yaw: 1.05, S: aj.pet === 'alpaca' || aj.pet === 'unicorn' ? 34 : k === 'backflip' ? 30 : 40, shadow: false })); x.restore(); }, knows ? 0 : d); });
     glyph(x, 'It also does the ones it knows by itself when it feels calm', X, 576, 14, 600, col.sub, 'left', an);
   } else {
-    [['size', 'Size', 52, 160, aj.size, v => Math.round(v)], ['speed', 'Speed', .4, 2, aj.speed, v => Math.round(v * 20) / 20]].forEach(([k, n, a0, b0, v, red], i) => { const y = 90 + i * 38, sx = X + 92, sw = an - 92; glyph(x, n, X, y, 17, 600, col.ink); box(x, sx, y - 3.5, sw, 7, 3.5, col.ruleLine); const q = (v - a0) / (b0 - a0), kx = sx + 11 + q * (sw - 22); box(x, sx, y - 3.5, kx - sx, 7, 3.5, NAR); x.fillStyle = INK; x.beginPath(); x.arc(kx, y, 13, 0, T); x.fill(); x.fillStyle = CREAM; x.beginPath(); x.arc(kx, y, 11, 0, T); x.fill(); x.fillStyle = NAR; x.beginPath(); x.arc(kx, y, 8, 0, T); x.fill();
+    [['size', 'Size', 52, 160, aj.size, v => Math.round(v)], ['speed', 'Speed', .4, 2, aj.speed, v => Math.round(v * 20) / 20]].forEach(([k, n, a0, b0, v, red], i) => { const y = 88 + i * 36, sx = X + 92, sw = an - 92; glyph(x, n, X, y, 17, 600, col.ink); box(x, sx, y - 3.5, sw, 7, 3.5, col.ruleLine); const q = (v - a0) / (b0 - a0), kx = sx + 11 + q * (sw - 22); box(x, sx, y - 3.5, kx - sx, 7, 3.5, NAR); x.fillStyle = INK; x.beginPath(); x.arc(kx, y, 13, 0, T); x.fill(); x.fillStyle = CREAM; x.beginPath(); x.arc(kx, y, 11, 0, T); x.fill(); x.fillStyle = NAR; x.beginPath(); x.arc(kx, y, 8, 0, T); x.fill();
       put(k, sx - 4, y - 16, sw + 8, 32, 14, null, { bar: q => update({ [k]: red(a0 + Math.max(0, Math.min(1, q)) * (b0 - a0)) }), q, sx: sx + 11, sw: sw - 22 }); });
-    SI.forEach(([k, n, s], i) => { const y = 152 + i * 43.5; x.fillStyle = col.paper2; x.fillRect(X, y, an, 1.5); glyph(x, n, X, y + 14.5, 15.5, 600, col.ink, 'left', an - 60); glyph(x, s, X, y + 31.5, 12.5, 600, col.sub, 'left', an - 60); switchRow('s-' + k, X, y + 10, an, aj[k], () => update({ [k]: !aj[k] })); });
+    SI.forEach(([k, n, s], i) => { const y = 148 + i * 40.5; x.fillStyle = col.paper2; x.fillRect(X, y, an, 1.5); glyph(x, n, X, y + 13.5, 15.5, 600, col.ink, 'left', an - 60); glyph(x, s, X, y + 29.5, 12.5, 600, col.sub, 'left', an - 60); switchRow('s-' + k, X, y + 8.5, an, aj[k], () => update({ [k]: !aj[k] })); });
   }
   const bot = (id, t, a, f) => { x.font = '700 14px x'; const w = x.measureText(t).width + 30; put(id, a - w, 641, w, 32, 16, f); box(x, a - w, 641, w, 32, 16, col.paper2); glyph(x, t, a - w / 2, 658, 14, 700, col.ink, 'center'); return a - w - 8; };
-  { const a = bot('restBreak', app.paused ? 'Bring it back' : 'Send it to rest', R, () => native.perform('restBreak')), b = app.paused ? a : bot('nap', 'Nap for 1 hour', a, () => native.perform('nap')); glyph(x, 'Ctrl+Alt+M hides or shows it', X, 658, 13, 600, col.sub, 'left', bot('quit', 'Quit', b, () => native.perform('quit')) - X); }
+  { const a = bot('restBreak', app.paused ? 'Bring it back' : 'Send it to rest', R, () => native.perform('restBreak')), b = app.paused ? a : bot('nap', 'Nap for 1 hour', a, () => native.perform('nap')); const c = bot('quit', 'Quit', b, () => native.perform('quit')) - X, v = latest(); if (v) { put('getUpdate', X, 641, c, 32, 16, () => native.perform('getUpdate')); box(x, X, 641, c, 32, 16, NAR); glyph(x, `Get version ${v}`, X + c / 2, 658, 14, 700, INK, 'center', c - 20); } else glyph(x, 'Ctrl+Alt+M hides or shows it', X, 658, 13, 600, col.sub, 'left', c); }
   if (V.keyboard && V.bulb >= 0) { const e = L.find(q => q.id === V.focusId); if (e && !e.text) { x.strokeStyle = e.x < TX ? CREAM : col.ink; x.lineWidth = 2.5; x.beginPath(); x.roundRect(e.x - 3, e.y - 3, e.w + 6, e.h + 6, e.r + 3); x.stroke(); } }
 }
 function stage() {
@@ -151,7 +158,7 @@ const focusOn = e => { V.focusId = e ? e.id : null; V.bulb = e ? V.els.indexOf(e
 const layerOf = q => { if (!q) return { ve: false }; const c = q.cape(); return { x: c.canvasEl._x, ve: E.seen && c.ve && !app.paused, px: Math.round(c.px), py: Math.round(c.py) }; };
 globalThis.app = {
   paused: false, note: '', day: '', get petLayer() { return layerOf(mc); }, get friendLayer() { return layerOf(mc.friend); }, get friendInFront() { return mc.friend && mc.friend.state.y > E.y ? 1 : 0; }, get title() { return aj.growUp ? `${aj.name || M[aj.pet].name}: ${young.stageName.toLowerCase()}, day ${young.days}` : aj.name || M[aj.pet].name; }, get dotLayer() { return P; }, get ballLayer() { const b = E.orb; return b && b.ve ? { x: b.canvasEl._x, ve: E.seen && !app.paused, px: Math.round(b.px), py: Math.round(b.py) } : { ve: false }; }, get settingsLayer() { return { x: V.x, ve: V.ab, px: 0, py: 0 }; },
-  get uiWidth() { return Math.round(W * V.k); }, get uiHeight() { return Math.round(H * V.k); }, get hideArrow() { return aj.hideArrow ? 1 : 0; }, get startAtLogin() { return aj.startAtLogin ? 1 : 0; }, get gameMode() { return aj.gameMode ? 1 : 0; }, get quiet() { return aj.quiet ? 1 : 0; }, get fade() { return fade; }, get isNew() { return native.settings ? 0 : 1; },
+  get uiWidth() { return Math.round(W * V.k); }, get uiHeight() { return Math.round(H * V.k); }, get hideArrow() { return aj.hideArrow ? 1 : 0; }, get startAtLogin() { return aj.startAtLogin ? 1 : 0; }, get gameMode() { return aj.gameMode ? 1 : 0; }, get quiet() { return aj.quiet ? 1 : 0; }, get newVersion() { return latest(); }, get fade() { return fade; }, get isNew() { return native.settings ? 0 : 1; },
   /* how often it needs drawing: 1 = every frame, 2 = every other frame, 4 = asleep */
   get rhythm() { const a = mc.friend && mc.friend.state; return app.paused ? 4 : a && (a.single || a.a > .12 || E.jg) ? 1 : E.orb && (E.orb.calm < .3 || E.orb.finish) ? 1 : (E.clip === 'sleep' || E.clip === 'idle' || E.clip === 'sit' || E.clip === 'lieDown') && CLOCK - E.idleSince > 700 && Math.hypot(E.vx, E.vy) < 2 && !E.single ? (E.clip === 'idle' ? 2 : 3) : 1; },
   move(x, y) { if (Math.hypot(x - E.mx, y - E.my) > 3) tTyped = -1e9; en.move(x, y); }, pointerDown: en.pointerDown, pointerUp: en.pointerUp, wheel: en.wheel, scroll: en.scroll,
@@ -167,6 +174,7 @@ globalThis.app = {
   choose: i => update({ pet: Object.keys(M)[i] }),
   setPaused(v) { app.paused = !!v; V.dirty = true; if (!v) mc.play('jump'); },
   setQuiet(v) { update({ quiet: !!v }); },
+  latest(t) { const v = t.trim(); if (!/^\d{1,4}(\.\d{1,4}){1,3}$/.test(v)) return; if (native.debug) native.notice('latest version ' + v); aj.newest = v; aj.checked = Date.now(); V.dirty = true; save(); updateTick(); },
   setStartup(v) { aj.startAtLogin = !!v; V.dirty = true; },
   open(k) { V.ab = true; V.k = k || esc; V.dirty = true; acting('jump'); }, close() { V.ab = false; V.x = null; V.w = 0; V.strip = null; },
   warn(t) { app.note = t; V.dirty = true; },
@@ -183,7 +191,7 @@ globalThis.app = {
   frame(ms) {
     if (!CLOCK) { CLOCK = ms; E.idleSince = E.since = ms; } // the system clock doesn't start at zero: without this it would start out asleep
     const dt = Math.min(.05, Math.max(.001, (ms - CLOCK) / 1000)); CLOCK = ms; if (tails.t.length) { const v = tails.t.filter(q => q[1] <= ms); if (v.length) { tails.t = tails.t.filter(q => q[1] > ms); for (const q of v) q[2](); } }
-    fade += ((typing() ? FADED : 1) - fade) * (1 - Math.exp(-dt * 9)); if (fade > .995) fade = 1; let b = 0; if (!app.paused) { const q = tails.raf; tails.raf = []; for (const f of q) f[1](ms); b |= 1 | clickDot(dt) | (E.orb ? 8 : 0) | (mc.friend ? 16 : 0); if (ms > checkAt) { checkAt = ms + 30000; dayTick(); } } return b | settings();
+    fade += ((typing() ? FADED : 1) - fade) * (1 - Math.exp(-dt * 9)); if (fade > .995) fade = 1; let b = 0; if (!app.paused) { const q = tails.raf; tails.raf = []; for (const f of q) f[1](ms); b |= 1 | clickDot(dt) | (E.orb ? 8 : 0) | (mc.friend ? 16 : 0); if (ms > checkAt) { checkAt = ms + 30000; dayTick(); updateTick(); } } return b | settings();
   }
 };
 }

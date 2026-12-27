@@ -45,7 +45,14 @@ Privacy
 It knows that you are typing, not what you type. It looks at the names of your files,
 never at what's inside, and only in Desktop, Documents, Downloads and the trash.
 It knows that you copied something, not what, and that the microphone is in use, but it
-never listens. It stores none of that and doesn't connect to the internet.
+never listens. It stores none of that and sends nothing about you.
+It goes online only once a week, to read the number of the latest version from the
+project's website. Turn it off in the settings: "Tell me about new versions".
+
+Update
+When there is a new version, Windows shows a notice and the paw menu says so.
+Download it, quit the old one and replace its folder with the new one.
+Your pet and your settings are kept.
 
 Uninstall
 Turn off "Open at startup", quit it and delete the folder.
