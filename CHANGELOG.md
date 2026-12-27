@@ -6,7 +6,11 @@
 
 The apps aren't signed, so macOS and Windows warn you the first time. Each .zip explains what to do, and there is more help in [Troubleshooting](https://github.com/SeanLuis/pets#troubleshooting).
 
-**First public release**
+**What's new in 8.1.1**
+
+- Pet Cursor now has a license: free for noncommercial use, under the PolyForm Noncommercial License 1.0.0. Selling it or using it commercially isn't allowed. The license is included in every .zip.
+
+**First public release (8.1)**
 
 - The apps, the code and the docs are in English. The website is also in Portuguese and Spanish.
 - Your pet now reacts when you change the volume on Windows and Linux.

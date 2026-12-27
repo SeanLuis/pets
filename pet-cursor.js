@@ -1,4 +1,8 @@
-/*! pet-cursor 8.1
+/*! pet-cursor 8.1.1
+ * Required Notice: Copyright (c) 2026 SeanLuis (https://github.com/SeanLuis/pets)
+ * Free for noncommercial use only, under the PolyForm Noncommercial License 1.0.0:
+ * https://polyformproject.org/licenses/noncommercial/1.0.0
+ *
  * Replaces the mouse pointer with an animated pet.
  * Everything is drawn in code (a 3D skeleton projected onto a 2D canvas): no images, no dependencies.
  *

@@ -229,5 +229,7 @@
  "Areas of the page where it swims instead of walking": "Zonas de la página donde nada en vez de caminar",
  "Turns it on for touch screens too. In the HTML tag it is data-touch-too": "La activa también en pantallas táctiles. En la etiqueta HTML es data-touch-too",
  "Copied": "Copiado",
- "Couldn't copy": "No se pudo copiar"
+ "Couldn't copy": "No se pudo copiar",
+ "Free for personal and noncommercial sites. You can’t sell it or use it commercially.": "Gratis para sitios personales y no comerciales. No se puede vender ni usar con fines comerciales.",
+ "Read the license": "Leer la licencia"
 }

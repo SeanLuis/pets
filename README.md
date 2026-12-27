@@ -95,7 +95,7 @@ Run it with `bash install.sh` instead of `./install.sh`. If the installed progra
 
 ## Use it on a web page
 
-Copy [`pet-cursor.js`](pet-cursor.js) next to your page and add this before closing the `body`:
+Free for personal and noncommercial sites ([license](#license)). Copy [`pet-cursor.js`](pet-cursor.js) next to your page and add this before closing the `body`:
 
 ```html
 <script src="pet-cursor.js" data-pet="cat" data-clothes="seasonal" data-grow="yes" data-friend="dog"></script>
@@ -168,4 +168,13 @@ The pages in `site/` are written in English and the translations live in `site/i
 | `mac/` | The Mac app. `sign.sh` signs it if you have an Apple Developer account |
 | `desktop/` | The Windows and Linux apps and the GNOME extension |
 
-Built with [QuickJS-ng](https://github.com/quickjs-ng/quickjs), [PlutoVG](https://github.com/sammycage/plutovg), Baloo 2 and Figtree. Their licenses are in `desktop/LICENSES.txt` and `site/fonts/LICENSE.txt`.
+## License
+
+Pet Cursor is free for **noncommercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE). In short (the license text is what counts):
+
+- **You can** use it, clone it, change it and share it for personal projects, study, hobbies, schools, charities and other noncommercial purposes. When you share it, include the license and its `Required Notice` line.
+- **You can't** sell it or use it for commercial purposes, for example in a paid product or on a company's website.
+
+The source is public, but because of that limit this isn't an open source license. For commercial use, [open an issue](../../issues) to ask for permission.
+
+The third-party pieces keep their own licenses, listed in `desktop/LICENSES.txt` and `site/fonts/LICENSE.txt`. It is built with [QuickJS-ng](https://github.com/quickjs-ng/quickjs), [PlutoVG](https://github.com/sammycage/plutovg), Baloo 2 and Figtree.
