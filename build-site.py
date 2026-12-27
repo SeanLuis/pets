@@ -6,6 +6,9 @@
 
 The sources in site/ are in English. site/i18n/<page>.<lang>.json maps each English text to its
 translation; the build stops if a text on a page has no translation.
+
+The "buy me a coffee" links use the first account in .github/FUNDING.yml, the same file that gives
+the repo its Sponsor button. Without that file the pages have no donation links.
 """
 import json, os, re, shutil
 
@@ -21,6 +24,17 @@ PAGES = {'index': 'index.html', 'play': 'play.html'}
 ATTRS = ('aria-label', 'placeholder', 'title', 'alt')
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 has_words = re.compile(r'[^\W\d_]{2}').search
+
+
+def donate_url():
+    """The first donation account in .github/FUNDING.yml, as a link; empty if there is none."""
+    path = os.path.join(root, '.github', 'FUNDING.yml')
+    if not os.path.exists(path): return ''
+    sites = {'buy_me_a_coffee': 'https://buymeacoffee.com/', 'ko_fi': 'https://ko-fi.com/', 'github': 'https://github.com/sponsors/', 'custom': ''}
+    for line in open(path, encoding='utf-8'):
+        m = re.match(r"""(\w+):\s*\[?\s*["']?([^\s"',\]#]+)""", line)
+        if m and m[1] in sites: return sites[m[1]] + m[2]
+    return ''
 
 
 def size(f):
@@ -68,6 +82,7 @@ def translate(html, words, missing):
     return ''.join(done)
 
 
+donate = donate_url()
 shutil.rmtree(out, ignore_errors=True)
 shutil.copytree(os.path.join(root, 'site'), out, ignore=shutil.ignore_patterns('i18n', '*.html', '.DS_Store'))
 shutil.copy(os.path.join(root, 'pet-cursor.js'), out)
@@ -85,6 +100,7 @@ for lang, html_lang in LANGS.items():
         if lang != 'en':
             for part in ('engine', page):
                 words.update(json.load(open(os.path.join(root, 'site', 'i18n', f'{part}.{lang}.json'), encoding='utf-8')))
+        text = text.replace('href="#donate"', f'href="{donate}" target="_blank" rel="noopener"') if donate else re.sub(r'<!--donate-->.*?<!--/donate-->', '', text)
         url = lambda l, f=file: (base + '/' if base else '') + ('' if l == 'en' else l + '/') + ('' if f == 'index.html' else f)
         if page == 'index':
             text = replace(text, [

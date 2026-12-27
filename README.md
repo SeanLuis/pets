@@ -168,6 +168,10 @@ The pages in `site/` are written in English and the translations live in `site/i
 | `mac/` | The Mac app. `sign.sh` signs it if you have an Apple Developer account |
 | `desktop/` | The Windows and Linux apps and the GNOME extension |
 
+## Support
+
+Pet Cursor is free. If your pet makes you smile, you can [buy me a coffee](https://buymeacoffee.com/seanluis).
+
 ## License
 
 Pet Cursor is free for **noncommercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE). In short (the license text is what counts):

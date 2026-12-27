@@ -173,13 +173,13 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}@media (prefers-reduced-moti
 <section id="expressions" class="band"><div class="in"><h2>Twelve faces to say how it feels</h2><p style="margin-top:12px">Click one and your pet copies it.</p><div id="faces"></div></div></section>
 
 <style>
-#getIt{background:var(--tomatoRed);color:#fffaf0}#getIt h2+p{margin-top:12px}
+#getIt{background:var(--tomatoRed);color:#fffaf0}#getIt h2+p{margin-top:12px}#getIt .coffee{margin-top:12px;max-width:none;text-align:center}
 #so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:130px}#so article{background:var(--paper);color:var(--ink);border-radius:26px;padding:30px 26px 26px;display:grid;gap:12px;align-content:start;position:relative}#so canvas{position:absolute;left:50%;top:-146px;width:210px;height:160px;translate:-50% 0;pointer-events:none}
 #so h3{font-size:30px}#so article>p{font-size:16px;color:var(--sub);min-height:3.1em}#so ol{margin:4px 0 0;padding-left:1.25em;display:grid;gap:6px;font-size:16px;align-content:start}#so .b{width:100%}#so small{font-size:15px;text-align:center;color:var(--sub);margin-top:-4px}#so .b[aria-disabled]{background:var(--paper2);color:var(--sub)}#so em{font-style:normal;font:700 14px/1 Figtree,sans-serif;background:var(--blue);color:#fff;border-radius:14px;padding:6px 11px;vertical-align:5px;margin-left:8px;white-space:nowrap}
 #stuck{margin:26px auto 0;text-align:center}#stuck a{display:inline-grid;place-items:center;min-height:44px;font-weight:600}
 @media(max-width:860px){#so{grid-template-columns:minmax(0,1fr);gap:150px}#so article>p{min-height:0}}
 </style>
-<section id="getIt" class="band"><div class="in"><h2>Let it loose on your whole computer</h2><p>It’s a small app: open it, pick your pet and that’s it. You don’t need an account.</p><div id="so"></div><p id="stuck"><a href="#wontOpen">Your computer won’t open it? Here’s what to do</a></p></div></section>
+<section id="getIt" class="band"><div class="in"><h2>Let it loose on your whole computer</h2><p>It’s a small app: open it, pick your pet and that’s it. You don’t need an account.</p><div id="so"></div><p id="stuck"><a href="#wontOpen">Your computer won’t open it? Here’s what to do</a></p><!--donate--><p class="coffee">Pet Cursor is free. If your pet makes you smile, <a href="#donate" style="color:inherit">buy me a coffee</a></p><!--/donate--></div></section>
 
 <style>
 #your-web{background:var(--mango)}#your-web .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px 60px;align-items:center}#your-web p{margin-top:12px}
@@ -216,7 +216,7 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}@media (prefers-reduced-moti
 <style>
 footer{background:#2b1912;color:#ffe9c9;padding-bottom:30px}footer canvas{width:100%;height:150px;background:var(--paper2)}footer .in{padding:26px max(5vw,18px) 0;display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center;max-width:none}footer b{font:800 24px/1 "Baloo 2","Trebuchet MS",sans-serif;margin-right:auto}footer nav{display:flex;flex-wrap:wrap;gap:0 22px}footer a{min-height:44px;display:grid;place-items:center;text-decoration:none;font-weight:600}footer p{width:100%;font-size:15px;max-width:none}
 </style>
-<footer><canvas id="parade"></canvas><div class="in"><b translate="no">Pet Cursor</b><nav aria-label="Footer"><a href="#getIt">Download</a><a href="#pets">Pets</a><a href="#your-web">For your site</a><a href="#privacy">Privacy</a><a href="#questions">FAQ</a><a id="snippet" hidden>Code on GitHub</a></nav><p>Original drawings, animations and code.</p></div></footer>
+<footer><canvas id="parade"></canvas><div class="in"><b translate="no">Pet Cursor</b><nav aria-label="Footer"><a href="#getIt">Download</a><a href="#pets">Pets</a><a href="#your-web">For your site</a><a href="#privacy">Privacy</a><a href="#questions">FAQ</a><a id="snippet" hidden>Code on GitHub</a><!--donate--><a href="#donate">Buy me a coffee</a><!--/donate--></nav><p>Original drawings, animations and code.</p></div></footer>
 
 <script>
 const I18N = /*I18N*/{}, tr = (s, ...v) => String(I18N[s] ?? s).replace(/\{(\d)\}/g, (_, i) => v[i]); PetCursor.translate(I18N);
